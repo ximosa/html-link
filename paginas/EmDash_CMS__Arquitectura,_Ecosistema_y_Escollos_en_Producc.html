@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="narrative">
+<meta name="design-style" content="briefing">
+<title>EmDash CMS: Arquitectura, Ecosistema y Escollos en Producción</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+
+  /* 1. Briefing style tokens */
+  --background: #faf9f5;
+  --surface-container-low: #ffffff;
+  --surface-container: #f1efe8;
+  --surface-container-high: #e6e2d6;
+
+  --on-surface: #17181a;
+  --on-surface-variant: #56585c;
+
+  --outline: #17181a;
+  --outline-variant: #dedad0;
+
+  --primary: #17181a;
+  --on-primary: #faf9f5;
+  --primary-container: #f2b705;
+  --on-primary-container: #17181a;
+  --secondary: #1f4e5f;
+  --tertiary: #785008;
+  --error: #b42318;
+  --on-error: #ffffff;
+
+  --data-1: #1f4e5f;
+  --data-2: #d99000;
+  --data-3: #2b6e52;
+  --data-4: #b84a39;
+  --data-context: #c4bfb2;
+
+  --font-headline: 'Source Serif 4', serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-label: 'Geist Mono', monospace;
+
+  --rounded: 0.25rem;
+  --rounded-lg: 0.375rem;
+  --rounded-full: 0.25rem;
+
+  --section-rule: 1.5px solid var(--outline);
+  --card-border: 1px solid var(--outline-variant);
+  --badge-radius: 2px;
+  --heading-tracking: -0.02em;
+  --label-tracking: 0.08em;
+
+  /* 3. Shared tokens */
+  --positive: #2b6e52;
+  --positive-bg: #e8f3ed;
+  --warning: #785008;
+  --warning-bg: #f5e6c4;
+  --error-bg: #fbeae8;
+  --secondary-tint: #e7eff2;
+  --button-border: #c8c4b8;
+  --focus: #1f4e5f;
+  --shadow-subtle: 0 2px 6px rgba(23, 24, 26, 0.06);
+
+  /* Narrative Type Scale */
+  --display-size: clamp(2.35rem, 1.4rem + 3.4vw, 3.75rem);
+  --headline-size: clamp(1.65rem, 1.2rem + 1.6vw, 2.35rem);
+  --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4rem);
+  --body-size: clamp(1rem, 0.96rem + 0.22vw, 1.125rem);
+  --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+  /* Spacing scale (4pt base) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+
+.page-grid {
+  display: grid;
+  gap: var(--space-xl);
+  padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+  max-width: 1080px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.page-grid * { min-width: 0; }
+
+/* Focus accessibility */
+:focus-visible {
+  outline: 2.5px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Briefing Dossier Header & Section Bars */
+.dossier-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  border-bottom: var(--section-rule);
+  padding-bottom: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.dossier-pill {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.6875rem;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--badge-radius);
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.2;
+}
+.dossier-meta {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.title {
+  font-family: var(--font-headline);
+  font-size: var(--display-size);
+  font-weight: 600;
+  letter-spacing: var(--heading-tracking);
+  line-height: 1.08;
+  color: var(--on-surface);
+  margin: 0;
+  max-width: 22ch;
+}
+.standfirst {
+  font-family: var(--font-body);
+  font-size: var(--subhead-size);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--secondary);
+  margin: var(--space-md) 0 0;
+  max-width: 60ch;
+}
+
+.section-heading {
+  font-family: var(--font-headline);
+  font-size: var(--headline-size);
+  font-weight: 600;
+  letter-spacing: var(--heading-tracking);
+  line-height: 1.12;
+  color: var(--on-surface);
+  margin: 0 0 var(--space-sm);
+}
+.section-standfirst {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--secondary);
+  margin: 0 0 var(--space-md);
+  max-width: 65ch;
+}
+
+.prose {
+  max-width: 65ch;
+  margin: 0 0 var(--space-md);
+  color: var(--on-surface);
+}
+.prose strong { font-weight: 600; }
+
+.index-num {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--label-size);
+  color: var(--secondary);
+  background: var(--surface-container);
+  padding: 0.18rem 0.5rem;
+  border-radius: var(--badge-radius);
+  letter-spacing: 0.06em;
+}
+
+/* Key Figure Cards */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+.figure-card {
+  background: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.figure-card .kicker {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--on-surface-variant);
+}
+.figure-card .value {
+  font-family: var(--font-headline);
+  font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--on-surface);
+}
+.figure-card .caption {
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+  line-height: 1.4;
+}
+
+/* Quick Navigation Strip (anchor links within the scroll narrative) */
+.toc-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background: var(--surface-container);
+  border-top: var(--section-rule);
+  border-radius: var(--rounded);
+}
+.toc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: 0 var(--space-sm);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--secondary);
+  text-decoration: none;
+  border-radius: var(--rounded);
+  background: var(--surface-container-low);
+  border: var(--card-border);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.toc-link:hover {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+
+/* Aside Callouts */
+.aside-box {
+  background: var(--surface-container);
+  border-top: var(--section-rule);
+  padding: var(--space-md) var(--space-lg);
+  margin: var(--space-md) 0;
+  border-radius: 0 0 var(--rounded) var(--rounded);
+}
+.aside-box .aside-title {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tertiary);
+  margin: 0 0 var(--space-xs);
+}
+.aside-box p {
+  margin: 0;
+  font-size: 0.9375rem;
+  max-width: 72ch;
+}
+
+/* Interactive Panels & Modules */
+.lab-panel {
+  background: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+  margin: var(--space-md) 0;
+}
+.lab-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-md);
+  border-bottom: 1px solid var(--outline-variant);
+  padding-bottom: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+.lab-title {
+  font-family: var(--font-headline);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--on-surface);
+}
+.lab-sub {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 var(--space-xs);
+}
+
+/* Buttons & Controls */
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.btn {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--rounded);
+  border: 1px solid var(--button-border);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.btn:hover:not(:disabled) {
+  background: var(--surface-container-high);
+}
+.btn.is-active {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.btn.btn-gold {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border-color: var(--primary-container);
+}
+.btn.btn-gold:hover:not(:disabled) {
+  background: var(--surface-container-high);
+  border-color: var(--outline);
+}
+.btn.btn-danger {
+  background: var(--error-bg);
+  color: var(--error);
+  border-color: var(--error);
+}
+.btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* Inline Code & Code Blocks */
+code {
+  font-family: var(--font-label);
+  font-size: 0.85em;
+  background: var(--surface-container);
+  color: var(--on-surface);
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--badge-radius);
+}
+pre.code-block {
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  background: var(--surface-container);
+  color: var(--on-surface);
+  border-left: 3px solid var(--secondary);
+  padding: var(--space-md);
+  margin: var(--space-sm) 0 0;
+  overflow-x: auto;
+  border-radius: 0 var(--rounded) var(--rounded) 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Two-Column Comparison Grids with Container Queries */
+.container-box {
+  container-type: inline-size;
+}
+.split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-md);
+}
+.asymmetric-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+@container (max-width: 640px) {
+  .split-grid,
+  .asymmetric-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.compare-col {
+  background: var(--background);
+  border: var(--card-border);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+}
+.compare-col.is-highlight {
+  background: var(--surface-container-low);
+  border-top: 3px solid var(--secondary);
+}
+.compare-col.is-danger {
+  border-top: 3px solid var(--error);
+}
+.compare-col h4 {
+  font-family: var(--font-headline);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0 0 var(--space-sm);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* Status Chips */
+.chip {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.18rem 0.5rem;
+  border-radius: var(--rounded);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.chip-ok { background: var(--positive-bg); color: var(--positive); }
+.chip-warn { background: var(--warning-bg); color: var(--tertiary); }
+.chip-err { background: var(--error-bg); color: var(--error); }
+.chip-info { background: var(--secondary-tint); color: var(--secondary); }
+.chip-gold { background: var(--primary-container); color: var(--on-primary-container); }
+
+/* Permission Matrix List */
+.perm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-xs);
+}
+.perm-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: 1px solid var(--outline-variant);
+  font-size: 0.875rem;
+}
+.perm-item:last-child { border-bottom: 0; }
+
+/* Stack Configurator Details */
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+.spec-item {
+  background: var(--background);
+  border: var(--card-border);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+}
+.spec-item .spec-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--on-surface-variant);
+  margin-bottom: var(--space-xs);
+}
+.spec-item .spec-val {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--on-surface);
+}
+.spec-item .spec-note {
+  font-size: 0.85rem;
+  color: var(--on-surface-variant);
+  margin-top: var(--space-xs);
+}
+
+/* Access Simulator */
+.toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: var(--surface-container);
+  border-radius: var(--rounded);
+  margin-bottom: var(--space-md);
+}
+.switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--rounded);
+  border: 1px solid var(--outline);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.switch-btn[aria-pressed="true"] {
+  background: var(--positive-bg);
+  border-color: var(--positive);
+  color: var(--positive);
+}
+.route-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.route-btn {
+  text-align: left;
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded);
+  border: var(--card-border);
+  background: var(--background);
+  color: var(--on-surface);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.route-btn:hover { background: var(--surface-container); }
+.route-btn.is-active {
+  background: var(--secondary-tint);
+  border-color: var(--secondary);
+}
+.route-btn .route-path {
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--secondary);
+  word-break: break-all;
+}
+.route-btn .route-desc {
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
+}
+
+.trace-stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+.trace-card {
+  background: var(--background);
+  border: var(--card-border);
+  border-top: 3px solid var(--secondary);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+}
+.trace-card.is-blocked { border-top-color: var(--error); }
+.trace-card.is-pass { border-top-color: var(--positive); }
+.trace-card .trace-step {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+  margin-bottom: var(--space-xs);
+}
+.trace-card .trace-head {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: var(--space-xs);
+}
+.trace-card p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+}
+
+/* Chart Container */
+.chart-wrap {
+  position: relative;
+  min-height: 360px;
+  width: 100%;
+}
+
+/* Tables */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  margin: var(--space-md) 0;
+}
+table.dossier-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  text-align: left;
+}
+table.dossier-table thead th {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--on-surface-variant);
+  background: var(--surface-container);
+  border-bottom: var(--section-rule);
+  padding: var(--space-sm) var(--space-md);
+  white-space: nowrap;
+}
+table.dossier-table tbody td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--outline-variant);
+  vertical-align: top;
+}
+table.dossier-table tbody tr:last-child td { border-bottom: 0; }
+table.dossier-table .num {
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Checklist Diagnostics */
+.progress-bar-track {
+  height: 10px;
+  background: var(--surface-container);
+  border-radius: var(--rounded);
+  overflow: hidden;
+  border: var(--card-border);
+  margin: var(--space-sm) 0 var(--space-md);
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--secondary);
+  width: 0%;
+  transition: width var(--dur-short) var(--ease-out);
+}
+.check-list {
+  display: grid;
+  gap: var(--space-sm);
+}
+.check-card {
+  background: var(--background);
+  border: var(--card-border);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: start;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.check-card.is-done {
+  background: var(--positive-bg);
+  border-color: var(--positive);
+}
+.check-toggle {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--rounded);
+  border: 1.5px solid var(--outline);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.check-card.is-done .check-toggle {
+  background: var(--positive);
+  border-color: var(--positive);
+  color: var(--on-error);
+}
+.check-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+}
+.check-title {
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--on-surface);
+}
+.check-symptom {
+  font-size: 0.875rem;
+  color: var(--error);
+  margin: 0 0 var(--space-xs);
+}
+.check-fix {
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+
+/* Collapsible Details */
+details.dossier-details {
+  background: var(--surface-container);
+  border: var(--card-border);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+  margin: var(--space-md) 0;
+}
+details.dossier-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--secondary);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+details.dossier-details[open] summary {
+  border-bottom: 1px solid var(--outline-variant);
+  margin-bottom: var(--space-sm);
+}
+
+/* Evolution Cards */
+.evo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--space-md);
+  margin: var(--space-md) 0;
+}
+.evo-card {
+  background: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+}
+.evo-card .evo-pr {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--secondary);
+  font-weight: 600;
+}
+.evo-card h4 {
+  font-family: var(--font-headline);
+  font-size: 1.05rem;
+  margin: var(--space-xs) 0;
+}
+.evo-card p {
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+
+/* Footer Sources */
+.sources-footer {
+  border-top: var(--section-rule);
+  padding-top: var(--space-lg);
+  margin-top: var(--space-xl);
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+}
+.sources-footer h3 {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--on-surface);
+  margin: 0 0 var(--space-sm);
+}
+
+/* Reveal utility */
+.reveal-section {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+}
+.reveal-section.will-reveal {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Mobile Breakpoint */
+@media (max-width: 640px) {
+  .page-grid {
+    padding: var(--space-md) var(--space-sm) var(--space-2xl);
+    gap: var(--space-lg);
+  }
+  .lab-panel {
+    padding: var(--space-md);
+  }
+  .figure-card {
+    padding: var(--space-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<main class="page-grid">
+
+  <!-- MASTHEAD -->
+  <header>
+    <div class="dossier-bar">
+      <span class="dossier-pill">INFORME TÉCNICO</span>
+      <span class="dossier-meta">EMDASH CMS 1.0–1.8 · ASTRO + CLOUDFLARE / NODE · DICIEMBRE 2026</span>
+    </div>
+    <h1 class="title">EmDash CMS: El sucesor nativo en Astro y los límites reales del borde</h1>
+    <p class="standfirst">Un CMS TypeScript de código abierto que integra panel editorial, esquema SQL, plugins aislados por capacidades y servidor MCP en un único despliegue — junto con los escollos reales al llevarlo a producción.</p>
+
+    <div class="card-grid" aria-label="Métricas clave de EmDash CMS">
+      <div class="figure-card">
+        <span class="kicker">Servidor MCP integrado</span>
+        <span class="value">78</span>
+        <span class="caption">Herramientas base en 11 grupos expuestas en <code>/_emdash/api/mcp</code></span>
+      </div>
+      <div class="figure-card">
+        <span class="kicker">Motores SQL soportados</span>
+        <span class="value">5</span>
+        <span class="caption">D1, SQLite (WAL), libSQL/Turso, PostgreSQL y Hyperdrive</span>
+      </div>
+      <div class="figure-card">
+        <span class="kicker">Límite Cloudflare Images</span>
+        <span class="value">5.000</span>
+        <span class="caption">Transformaciones gratuitas al mes; al excederlo devuelve error <code>9422</code></span>
+      </div>
+      <div class="figure-card">
+        <span class="kicker">Jerarquía de acceso</span>
+        <span class="value">5</span>
+        <span class="caption">Roles fijos (de Suscriptor a Administrador), sin permisos por campo</span>
+      </div>
+    </div>
+
+    <nav class="toc-strip" aria-label="Índice del informe">
+      <a class="toc-link" href="#sec-01">01 · Patio de comidas</a>
+      <a class="toc-link" href="#sec-02">02 · Esquema SQL en vivo</a>
+      <a class="toc-link" href="#sec-03">03 · Zero Trust y Access</a>
+      <a class="toc-link" href="#sec-04">04 · MCP y Vary: Accept</a>
+      <a class="toc-link" href="#sec-05">05 · EmDash 1.5 y WordPress</a>
+      <a class="toc-link" href="#sec-06">06 · Escollos y Veredicto</a>
+    </nav>
+  </header>
+
+  <!-- SECCIÓN 01 -->
+  <section id="sec-01" class="reveal-section">
+    <div class="dossier-bar">
+      <span class="index-num">01</span>
+      <span class="dossier-meta">ARQUITECTURA Y AISLAMIENTO · EL MODELO DE PATIO DE COMIDAS</span>
+    </div>
+    <h2 class="section-heading">Un solo despliegue en Astro que reemplaza el acceso total de WordPress por capacidades declaradas</h2>
+    <p class="section-standfirst">Sitio público y panel administrativo (<code>/_emdash/admin</code>) viven dentro de la misma aplicación Astro SSR, pero cada plugin opera en su propio puesto cerrado.</p>
+
+    <p class="prose">EmDash nació como beta pública el 1 de abril de 2026 y alcanzó la versión estable 1.0 el 28 de septiembre de 2026, tras migrar Cloudflare su propio blog en agosto como «cliente cero». A diferencia de un CMS desacoplado tradicional que exige mantener un servidor aparte, EmDash se conecta como integración de Astro (<code>emdash/astro</code> con <code>output: "server"</code>) e incorpora en el mismo despliegue el panel React, la API REST, la biblioteca multimedia, el CLI y el servidor MCP.</p>
+    <p class="prose">La ruptura estructural frente a WordPress está en los plugins. En WordPress, cualquier extensión comparte el proceso PHP con acceso irrestricto a la base de datos, el sistema de archivos y las claves del sitio. En EmDash, un plugin aislado declara un manifiesto de capacidades y el entorno de ejecución (<strong>Dynamic Worker Loaders</strong> en Cloudflare o subprocesos <code>workerd</code> en Node.js) omite físicamente cualquier API no solicitada.</p>
+
+    <!-- Módulo Interactivo 01A: Restaurante vs Patio de Comidas -->
+    <div class="lab-panel container-box">
+      <div class="lab-header">
+        <div>
+          <p class="lab-sub">Laboratorio 01A · Comparador de radio de explosión</p>
+          <h3 class="lab-title">WordPress vs. EmDash Sandbox según el tipo de plugin</h3>
+        </div>
+        <div class="btn-group" role="group" aria-label="Seleccionar plugin de ejemplo">
+          <button type="button" class="btn is-active" id="btn-plug-notify" onclick="selectPluginScenario('notify')">notify-on-publish</button>
+          <button type="button" class="btn" id="btn-plug-slack" onclick="selectPluginScenario('slack')">slack-notify</button>
+          <button type="button" class="btn" id="btn-plug-redirects" onclick="selectPluginScenario('redirects')">gestor-redirecciones</button>
+        </div>
+      </div>
+
+      <div class="split-grid" id="plugin-compare-grid">
+        <div class="compare-col is-danger">
+          <h4><span>WordPress clásico (Restaurante)</span><span class="chip chip-err">Acceso implícito total</span></h4>
+          <ul class="perm-list" id="wp-perm-list"></ul>
+        </div>
+        <div class="compare-col is-highlight">
+          <h4><span>EmDash aislado (Patio de comidas)</span><span class="chip chip-ok" id="em-perm-badge">Manifiesto estricto</span></h4>
+          <ul class="perm-list" id="em-perm-list"></ul>
+        </div>
+      </div>
+      <pre class="code-block" id="plugin-manifest-code"></pre>
+      <div class="aside-box" id="plugin-security-note">
+        <p class="aside-title">Matiz crítico de seguridad</p>
+        <p id="plugin-note-text"></p>
+      </div>
+    </div>
+
+    <!-- Módulo Interactivo 01B: Selector de Pila de Despliegue -->
+    <div class="lab-panel container-box">
+      <div class="lab-header">
+        <div>
+          <p class="lab-sub">Laboratorio 01B · Topología y requisitos de entorno</p>
+          <h3 class="lab-title">¿Dónde corre EmDash y qué cambia en cada destino?</h3>
+        </div>
+        <div class="btn-group" role="group" aria-label="Seleccionar plataforma de despliegue">
+          <button type="button" class="btn is-active" id="btn-stack-cf" onclick="selectStack('cf')">Cloudflare Workers (D1 + R2)</button>
+          <button type="button" class="btn" id="btn-stack-node" onclick="selectStack('node')">Node.js / Docker / Coolify</button>
+          <button type="button" class="btn" id="btn-stack-hyperdrive" onclick="selectStack('hyperdrive')">Cloudflare + Hyperdrive</button>
+        </div>
+      </div>
+      <div class="spec-grid" id="stack-spec-grid"></div>
+      <div class="aside-box">
+        <p class="aside-title">Advertencia operativa de esta pila</p>
+        <p id="stack-gotcha-text"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 02 -->
+  <section id="sec-02" class="reveal-section">
+    <div class="dossier-bar">
+      <span class="index-num">02</span>
+      <span class="dossier-meta">MODELO DE DATOS Y CLI · COLECCIONES EN VIVO</span>
+    </div>
+    <h2 class="section-heading">El esquema vive en SQL — no en archivos Zod — y <code>seed.json</code> solo sirve para el arranque inicial</h2>
+    <p class="section-standfirst">Un único cargador en <code>src/live.config.ts</code> expone todas las colecciones creadas desde el panel administrativo mediante consultas SQL en tiempo de petición.</p>
+
+    <p class="prose">En Astro convencional, los tipos de contenido se definen con Zod en código y exigen recompilar para publicar cambios. EmDash invierte esa relación: cuando un editor crea una colección o añade un campo en la interfaz visual, la base de datos crea una tabla real (por ejemplo <code>ec_posts</code> o <code>ec_guides</code>) y ejecuta un <code>ALTER TABLE</code> inmediato. El contenido enriquecido de TipTap se guarda como JSON estructurado (<strong>Portable Text</strong>), nunca como HTML serializado, y se renderiza en las plantillas mediante <code>&lt;PortableText /&gt;</code>.</p>
+    <p class="prose">Dos detalles distinguen los identificadores en consulta: <code>entry.id</code> corresponde al identificador de ruta (normalmente el slug), mientras que <code>entry.data.id</code> almacena el ULID estable empleado por relaciones y taxonomías. Al consultar colecciones con <code>getEmDashCollection()</code> o <code>getEmDashEntry()</code>, el resultado incluye un objeto <code>cacheHint</code> para invalidar la caché en el borde al instante.</p>
+
+    <div class="lab-panel container-box">
+      <div class="lab-header">
+        <div>
+          <p class="lab-sub">Laboratorio 02 · Ciclo de vida del esquema y CLI</p>
+          <h3 class="lab-title">Del arranque con semillas a la generación de tipos y transferencia</h3>
+        </div>
+        <div class="btn-group" role="group" aria-label="Seleccionar fase CLI">
+          <button type="button" class="btn is-active" id="btn-cli-seed" onclick="selectCliPhase('seed')">1. Arranque (seed)</button>
+          <button type="button" class="btn" id="btn-cli-types" onclick="selectCliPhase('types')">2. Tipos TS</button>
+          <button type="button" class="btn" id="btn-cli-transfer" onclick="selectCliPhase('transfer')">3. Site Transfer</button>
+          <button type="button" class="btn" id="btn-cli-upgrade" onclick="selectCliPhase('upgrade')">4. Actualización</button>
+        </div>
+      </div>
+      <div class="asymmetric-grid">
+        <div>
+          <h4 style="margin: 0 0 var(--space-xs); font-family: var(--font-headline);" id="cli-phase-title"></h4>
+          <p class="prose" style="margin-bottom: var(--space-sm);" id="cli-phase-desc"></p>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--tertiary); font-weight: 600;" id="cli-phase-rule"></p>
+        </div>
+        <pre class="code-block" id="cli-phase-cmd"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 03 -->
+  <section id="sec-03" class="reveal-section">
+    <div class="dossier-bar">
+      <span class="index-num">03</span>
+      <span class="dossier-meta">AUTENTICACIÓN Y ZERO TRUST · CLOUDFLARE ACCESS</span>
+    </div>
+    <h2 class="section-heading">Passkeys vinculados al origen, enlaces de 15 minutos y la trampa de las dos políticas en Cloudflare Access</h2>
+    <p class="section-standfirst">Activar Cloudflare Access deshabilita por completo passkeys, OAuth y enlaces mágicos en producción — y sin una regla de omisión específica, rompe imágenes y búsqueda para los visitantes.</p>
+
+    <p class="prose">Por defecto, EmDash prioriza <strong>passkeys (WebAuthn)</strong> y permite añadir enlaces mágicos de un solo uso (caducan a los 15 minutos) y proveedores OAuth como GitHub, Google, Microsoft o Atmosphere (vinculado por DID de AT Protocol). Como las passkeys están atadas al dominio exacto donde se registraron, conviene crear al menos dos en dispositivos distintos el primer día y utilizar el diálogo <strong>Change domain</strong> (que verifica <code>/_emdash/api/site/domain-proof</code> y ofrece un enlace temporal de 5 minutos <em>Continue on…</em>) al migrar de un dominio provisional a producción.</p>
+    <p class="prose">En entornos corporativos sobre Cloudflare, es posible delegar la autenticación en <strong>Cloudflare Access</strong> mediante <code>auth: access(...)</code>. En ese modo, Cloudflare valida la identidad en el borde y envía un JWT firmado en la cabecera <code>Cf-Access-Jwt-Assertion</code>, mientras EmDash mantiene un usuario local para roles y auditoría. Proteger solo <code>/_emdash/admin/*</code> es un error grave porque deja expuesta la API REST; pero proteger todo <code>/_emdash/*</code> sin crear una segunda aplicación de omisión (<em>Bypass</em> para <em>Everyone</em>) impide cargar medios y comentarios públicos.</p>
+
+    <!-- Módulo Interactivo 03: Simulador Cloudflare Access -->
+    <div class="lab-panel container-box">
+      <div class="lab-header">
+        <div>
+          <p class="lab-sub">Laboratorio 03 · Simulador Zero Trust en el borde</p>
+          <h3 class="lab-title">Trazador de peticiones bajo <code>auth: access(...)</code></h3>
+        </div>
+        <button type="button" class="switch-btn" id="btn-bypass-toggle" aria-pressed="false" onclick="toggleAccessBypass()">
+          <span id="bypass-status-dot" class="chip chip-err">Desactivada</span>
+          <span>2.ª App Access (Bypass visitantes)</span>
+        </button>
+      </div>
+
+      <div class="route-grid" role="group" aria-label="Seleccionar ruta a probar">
+        <button type="button" class="route-btn is-active" id="route-admin" onclick="selectAccessRoute('admin')">
+          <span class="route-path">/_emdash/admin</span>
+          <span class="route-desc">Panel de administración (Editor)</span>
+        </button>
+        <button type="button" class="route-btn" id="route-media" onclick="selectAccessRoute('media')">
+          <span class="route-path">/_emdash/api/media/file/hero.jpg</span>
+          <span class="route-desc">Imagen pública sin publicUrl (Visitante)</span>
+        </button>
+        <button type="button" class="route-btn" id="route-search" onclick="selectAccessRoute('search')">
+          <span class="route-path">/_emdash/api/search?q=astro</span>
+          <span class="route-desc">Buscador en vivo del sitio (Visitante)</span>
+        </button>
+        <button type="button" class="route-btn" id="route-stats" onclick="selectAccessRoute('stats')">
+          <span class="route-path">/_emdash/api/search/stats</span>
+          <span class="route-desc">Estadísticas admin de búsqueda (Anónimo)</span>
+        </button>
+        <button type="button" class="route-btn" id="route-comments" onclick="selectAccessRoute('comments')">
+          <span class="route-path">/_emdash/api/comments</span>
+          <span class="route-desc">Comentarios del artículo (Visitante)</span>
+        </button>
+        <button type="button" class="route-btn" id="route-plugin" onclick="selectAccessRoute('plugin')">
+          <span class="route-path">/_emdash/api/plugins/emdash-forms/submit</span>
+          <span class="route-desc">Envío de formulario público (Visitante)</span>
+        </button>
+      </div>
+
+      <div class="trace-stages" id="access-trace-output"></div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 04 -->
+  <section id="sec-04" class="reveal-section">
+    <div class="dossier-bar">
+      <span class="index-num">04</span>
+      <span class="dossier-meta">INTERFAZ PARA AGENTES · SERVIDOR MCP Y NEGOCIACIÓN DUAL</span>
+    </div>
+    <h2 class="section-heading">78 herramientas MCP integradas de serie y una sola URL capaz de responder HTML o Markdown</h2>
+    <p class="section-standfirst">El protocolo Model Context Protocol no es un añadido externo: vive en <code>/_emdash/api/mcp</code> bajo Streamable HTTP sin estado, protegido con OAuth 2.1 + PKCE y scopes granulares.</p>
+
+    <p class="prose">Mientras otros sistemas requieren desplegar pasarelas adicionales para que un agente como Claude, Codex o Cursor opere el contenido, cada sitio EmDash expone por defecto su servidor MCP vía <code>POST</code> (JSON-RPC 2.0; <code>GET</code> y <code>DELETE</code> devuelven <code>405</code>). Las cookies del navegador no son aceptadas: se exige un token Bearer emitido por flujo OAuth o token personal, y las acciones respetan el rol del usuario asignado al agente. La recomendación práctica es asignar al agente un usuario dedicado con rol <strong>Colaborador</strong> o <strong>Autor</strong> y reducir los permisos en la pantalla de consentimiento a solo lectura y creación de borradores.</p>
+
+    <!-- Módulo Interactivo 04A: Chart.js 78 herramientas MCP -->
+    <div class="lab-panel container-box">
+      <div class="lab-header">
+        <div>
+          <p class="lab-sub">Laboratorio 04A · Inventario estático de capacidades MCP</p>
+          <h3 class="lab-title">Distribución de las 78 herramientas base en 11 grupos (haz clic en una barra)</h3>
+        </div>
+        <span class="chip chip-info" id="mcp-selected-badge">Grupo activo: Contenido (16)</span>
+      </div>
+
+      <div class="asymmetric-grid">
+        <div class="chart-wrap">
+          <canvas id="mcpChart" aria-label="Gráfico de barras con las 78 herramientas MCP de EmDash agrupadas por categoría"></canvas>
+        </div>
+        <div class="compare-col is-highlight" id="mcp-detail-card">
+          <h4 id="mcp-detail-title"></h4>
+          <p style="font-size: 0.9rem; margin: 0 0 var(--space-sm);" id="mcp-detail-desc"></p>
+          <div style="margin-bottom: var(--space-sm);">
+            <span class="chip chip-warn" id="mcp-detail-role"></span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--on-surface-variant); margin: 0;" id="mcp-detail-note"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Módulo Interactivo 04B: Negociación Vary: Accept -->
+    <div class="lab-panel container-box">
+      <div class="lab-header">
+        <div>
+          <p class="lab-sub">Laboratorio 04B · Negociación de contenido para agentes (RFC 9110)</p>
+          <h3 class="lab-title">Una misma URL con dos cuerpos sin envenenar la caché del borde</h3>
+        </div>
+        <div class="btn-group" role="group" aria-label="Simular cabecera Accept">
+          <button type="button" class="btn is-active" id="btn-accept-html" onclick="selectAcceptMode('html')">Accept: text/html</button>
+          <button type="button" class="btn" id="btn-accept-md" onclick="selectAcceptMode('md')">Accept: text/markdown</button>
+        </div>
+      </div>
+      <div class="split-grid">
+        <div>
+          <p class="prose" style="font-size: 0.9375rem;" id="accept-explain"></p>
+          <div class="aside-box" style="margin-bottom: 0;">
+            <p class="aside-title">Regla crítica de orden en Astro</p>
+            <p>La comprobación de <code>prefersMarkdown()</code> debe ejecutarse <strong>al final del frontmatter</strong>, después de todas las llamadas a <code>Astro.cache.set(cacheHint)</code>. Si retornas Markdown antes de registrar todas las etiquetas de caché, una publicación posterior purgará la variante HTML pero dejará obsoleta la copia Markdown. Complementa esto con <code>/llms.txt</code> y <code>/llm-full.txt</code> compartiendo el mismo formateador.</p>
+          </div>
+        </div>
+        <pre class="code-block" id="accept-http-output"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 05 -->
+  <section id="sec-05" class="reveal-section">
+    <div class="dossier-bar">
+      <span class="index-num">05</span>
+      <span class="dossier-meta">EVOLUCIÓN 1.0 → 1.5 Y MIGRACIÓN · TRANSICIÓN DESDE WORDPRESS</span>
+    </div>
+    <h2 class="section-heading">EmDash 1.5 consolida co-edición en tiempo real, editor colapsable y SMTP nativo — y corrige un fallo grave de importación</h2>
+    <p class="section-standfirst">Entre la versión 1.0 (septiembre 2026) y la 1.5 (noviembre 2026, 312 commits), el sistema maduró en flujo editorial, móviles y seguridad de migraciones.</p>
+
+    <div class="evo-grid">
+      <div class="evo-card">
+        <span class="evo-pr">PR #4695 · OPT-IN</span>
+        <h4>Co-edición en tiempo real</h4>
+        <p>Cursores con nombre en texto enriquecido y fusión automática de bylines/taxonomías vía Durable Object <code>EmDashRoom</code>. Cero consultas extra en páginas públicas; requiere gestionar conflictos <code>409</code> con <code>_rev</code> en MCP.</p>
+      </div>
+      <div class="evo-card">
+        <span class="evo-pr">PR #4573 &amp; #4637</span>
+        <h4>Bloques colapsados y revisiones seguras</h4>
+        <p>Los bloques inician colapsados con vista previa y reordenación por teclado (<code>Alt+Shift+Arrow</code>) más Deshacer al borrar. El autoguardado ya no sobrescribe versiones guardadas manualmente (migración <code>096</code>).</p>
+      </div>
+      <div class="evo-card">
+        <span class="evo-pr">PR #3307 &amp; #4213</span>
+        <h4>AVIF/WebP y Blurhash ligero</h4>
+        <p><code>&lt;Image formats={["avif", "webp"]} /&gt;</code> genera un elemento <code>&lt;picture&gt;</code> nativo. El navegador calcula una miniatura de 64 px para el Blurhash antes de subir, ahorrando CPU en el Worker.</p>
+      </div>
+      <div class="evo-card">
+        <span class="evo-pr">PR #2156, #3716 &amp; #4582</span>
+        <h4>SMTP nativo, Staging y Lockstep</h4>
+        <p>Envío de correo transaccional integrado, modo Staging con <code>noindex</code> global hasta pulsar <em>Go live</em>, respaldos D1 por encima de 50 MB y versión exacta obligatoria entre <code>emdash</code> y <code>@emdash-cms/cloudflare</code>.</p>
+      </div>
+    </div>
+
+    <h3 style="font-family: var(--font-headline); font-size: 1.3rem; margin: var(--space-lg) 0 var(--space-sm);">Tres vías para migrar desde WordPress (y sus límites reales)</h3>
+    <div class="table-wrap">
+      <table class="dossier-table">
+        <thead>
+          <tr>
+            <th>Vía de importación</th>
+            <th>Qué transfiere</th>
+            <th>Qué queda fuera / Riesgos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Plugin EmDash Exporter</strong><br><span style="font-size:0.8rem;color:var(--on-surface-variant);">Clave bajo Herramientas → EmDash Migration</span></td>
+            <td>Entradas, páginas, medios, categorías, comentarios, menús, ajustes, campos ACF/meta y SEO de Yoast o Rank Math.</td>
+            <td>No exporta contraseñas de entradas protegidas. Temas PHP y plugins deben reescribirse como componentes Astro (<code>getEmDashCollection</code> + <code>&lt;PortableText /&gt;</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Archivo WXR XML</strong><br><span style="font-size:0.8rem;color:var(--on-surface-variant);">Exportación estándar de WordPress</span></td>
+            <td>Entradas, páginas, taxonomías, autores (no mapeados pasan a guest bylines) y descarga de imágenes hacia R2/local.</td>
+            <td><strong>Alerta 1.5 (PR #4742):</strong> versiones anteriores a 1.5 publicaban como abiertas las entradas protegidas por contraseña; 1.5 las importa como borrador.</td>
+          </tr>
+          <tr>
+            <td><strong>Sonda solo por URL</strong><br><span style="font-size:0.8rem;color:var(--on-surface-variant);">Análisis previo sin credenciales</span></td>
+            <td>Conteo y exploración de contenido público para dimensionar la migración antes de ejecutarla.</td>
+            <td>En pruebas reales (WAYF), 6 de 11 URLs antiguas requirieron redirecciones manuales y los grupos de traducción WPML/Polylang no se transfieren.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 06 -->
+  <section id="sec-06" class="reveal-section">
+    <div class="dossier-bar">
+      <span class="index-num">06</span>
+      <span class="dossier-meta">DIAGNÓSTICO DE PRODUCCIÓN Y VEREDICTO COMPARATIVO</span>
+    </div>
+    <h2 class="section-heading">Diez escollos reales documentados en producción — y cuándo elegir WordPress o Payload en su lugar</h2>
+    <p class="section-standfirst">Un repaso a los fallos silenciosos al injertar EmDash en Astro existente, en caché perimetral y en gobernanza empresarial.</p>
+
+    <!-- Módulo Interactivo 06: Checklist Persistente -->
+    <div class="lab-panel container-box">
+      <div class="lab-header">
+        <div>
+          <p class="lab-sub">Laboratorio 06 · Lista de verificación pre-despliegue (estado guardado)</p>
+          <h3 class="lab-title">Inspector de escollos en producción (<span id="check-counter">0 / 10</span> verificados)</h3>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-gold" id="btn-reset-checks" onclick="handleResetChecklist(this)">Restablecer lista</button>
+        </div>
+      </div>
+
+      <div class="btn-group" style="margin-bottom: var(--space-sm);" role="group" aria-label="Filtrar escollos por categoría">
+        <button type="button" class="btn is-active" id="flt-all" onclick="filterChecklist('all')">Todos (10)</button>
+        <button type="button" class="btn" id="flt-graft" onclick="filterChecklist('graft')">Injerto Astro (#962)</button>
+        <button type="button" class="btn" id="flt-cache" onclick="filterChecklist('cache')">Caché y CDN</button>
+        <button type="button" class="btn" id="flt-data" onclick="filterChecklist('data')">BD, Medios y Rutas</button>
+      </div>
+
+      <div class="progress-bar-track" aria-hidden="true">
+        <div class="progress-bar-fill" id="check-progress-fill"></div>
+      </div>
+
+      <div class="check-list" id="checklist-container"></div>
+    </div>
+
+    <!-- Matriz de Decisión -->
+    <h3 style="font-family: var(--font-headline); font-size: 1.35rem; margin: var(--space-xl) 0 var(--space-sm);">Veredicto arquitectónico: EmDash vs. WordPress vs. Payload CMS</h3>
+    <p class="prose">Para una publicación en Astro con un equipo editorial pequeño o mediano y automatización mediante agentes, EmDash reduce drásticamente la superficie de ataque frente a WordPress y evita mantener un backend separado. Sin embargo, evaluaciones independientes (como la comparativa de WAYF frente a Payload CMS) señalan tres límites estructurales claros hoy en día:</p>
+
+    <div class="table-wrap">
+      <table class="dossier-table">
+        <thead>
+          <tr>
+            <th>Dimensión operativa</th>
+            <th>EmDash CMS (1.0–1.8)</th>
+            <th>Payload CMS</th>
+            <th>WordPress tradicional</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Acoplamiento y despliegue</strong></td>
+            <td>Nativo dentro de Astro SSR (Cloudflare Workers o Node.js). Un único despliegue.</td>
+            <td>Aplicación Next.js con MongoDB, PostgreSQL o SQLite.</td>
+            <td>Monolito PHP + MySQL con servidor y tema acoplados.</td>
+          </tr>
+          <tr>
+            <td><strong>Seguridad de plugins</strong></td>
+            <td>Aislamiento en sandbox por manifiesto de capacidades (requiere Workers Paid en CF).</td>
+            <td>Plugins en proceso Node del servidor (código TypeScript revisado).</td>
+            <td>Acceso global a BD, archivos y variables de entorno.</td>
+          </tr>
+          <tr>
+            <td><strong>Permisos y multitenencia</strong></td>
+            <td>5 roles jerárquicos globales fijos (Suscriptor a Admin). Sin permisos por campo ni por marca/región.</td>
+            <td>Funciones de acceso por operación, colección, documento y campo individual.</td>
+            <td>Roles extensibles por capacidades y plugins de multired.</td>
+          </tr>
+          <tr>
+            <td><strong>Flujo de aprobación y SAML</strong></td>
+            <td>Estados: borrador, programado o publicado. Aprobación legal exige plugin con hook <code>content-policy</code>; sin SAML nativo documentado (vía Cloudflare Access).</td>
+            <td>Flujos de aprobación nativos, versiones y soporte documentado para SSO empresarial.</td>
+            <td>Amplio ecosistema editorial, pero dependiente de plugins sin sandbox.</td>
+          </tr>
+          <tr>
+            <td><strong>Agentes e IA (MCP)</strong></td>
+            <td>78 herramientas en core (<code>/_emdash/api/mcp</code>) con OAuth 2.1 + PKCE y scopes.</td>
+            <td>Plugin oficial MCP con control CRUD por colección.</td>
+            <td>Mediante REST API o adaptadores externos de terceros.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details class="dossier-details">
+      <summary>Nota adicional sobre comercio electrónico (Otta Store Template vs. núcleo oficial)</summary>
+      <p style="margin: 0; font-size: 0.9rem;">No existe una plantilla oficial de tienda mantenida por Cloudflare o el núcleo de EmDash (las oficiales son Starter, Blog, Marketing y Portfolio). La plantilla de comercio <strong>Otta</strong> (Urumi.AI, licencia MIT) funciona en Workers Free ejecutándose como plugin de confianza sin <code>worker_loaders</code>, y protege el reclamo inicial del administrador mediante un token privado en los logs (<code>[otta-setup]</code> o <code>OTTA_SETUP_TOKEN</code>) para evitar que un tercero en la URL pública <code>workers.dev</code> complete el asistente antes que el propietario.</p>
+    </details>
+
+    <footer class="sources-footer">
+      <h3>Fuentes y referencias técnicas utilizadas</h3>
+      <p style="margin: 0;">Este informe sintetiza exclusivamente la documentación técnica oficial de EmDash CMS (guías de autenticación, despliegue en Cloudflare, cambio de dominio y referencia del CLI), la documentación de Cloudflare Workers para EmDash y Cloudflare Access, las notas de análisis de EmDash 1.5 por Kevin Kyburz, la guía práctica de campo de Roger Stringer (<em>Mastering EmDash</em>), las pruebas locales de WAYF, el inventario MCP de Beehexa Engineering, el análisis de la plantilla Otta por Urumi.AI, el artículo comparativo de JP Caparas y los reportes públicos del repositorio <code>emdash-cms/emdash</code> (Issue #962 y Discussion #3705).</p>
+    </footer>
+  </section>
+
+</main>
+
+<api-shim></api-shim>
+<script>
+// === DATOS ESTRUCTURADOS (con comillas invertidas para seguridad de cadenas) ===
+const PLUGIN_SCENARIOS = {
+  notify: {
+    badge: `2 capacidades declaradas`,
+    wp: [
+      { label: `Base de datos SQL / D1`, status: `Acceso lectura/escritura total`, kind: `err` },
+      { label: `Variables de entorno (.env)`, status: `Legibles (EMDASH_ENCRYPTION_KEY)`, kind: `err` },
+      { label: `Sistema de archivos`, status: `Lectura y escritura abierta`, kind: `err` },
+      { label: `Red saliente`, status: `Peticiones HTTP a cualquier host`, kind: `err` },
+      { label: `Envío de correo`, status: `Permitido sin límite`, kind: `err` }
+    ],
+    em: [
+      { label: `Lectura de contenido (content:read)`, status: `Permitido en hook afterSave`, kind: `ok` },
+      { label: `Envío de correo (email:send)`, status: `Permitido vía ctx.email.send`, kind: `ok` },
+      { label: `Escritura de contenido / BD`, status: `API omitida físicamente`, kind: `info` },
+      { label: `Variables de entorno y archivos`, status: `No existen en el sandbox`, kind: `info` },
+      { label: `Red externa (fetch)`, status: `Bloqueada (sin host declarado)`, kind: `info` }
+    ],
+    code: `export default () => definePlugin({\n  id: "notify-on-publish",\n  capabilities: ["content:read", "email:send"],\n  hooks: {\n    "content:afterSave": async (event, ctx) => {\n      if (event.content.status !== "published") return;\n      await ctx.email.send({ to: "editors@example.com", subject: event.content.title });\n    }\n  }\n});`,
+    note: `Si un plugin de búsqueda solo necesita el título y el cuerpo, evita concederle bylines:read: sin ese permiso recibe el ID del autor principal y quién guardó el borrador, pero no los nombres completos ni la lista de coautores.`
+  },
+  slack: {
+    badge: `Red restringida por host`,
+    wp: [
+      { label: `Base de datos y usuarios`, status: `Expuestos al código del plugin`, kind: `err` },
+      { label: `Almacenamiento de otros plugins`, status: `Accesible en la misma BD`, kind: `err` },
+      { label: `Red saliente`, status: `Abierta a cualquier dominio`, kind: `err` },
+      { label: `Actualizaciones futuras`, status: `Amplían permisos en silencio`, kind: `err` }
+    ],
+    em: [
+      { label: `Lectura de contenido (content:read)`, status: `Aprobada al instalar`, kind: `ok` },
+      { label: `Red saliente (allowlist)`, status: `Solo hooks.slack.com`, kind: `ok` },
+      { label: `Otros hosts / archivos / env`, status: `Inexistentes en el isolate`, kind: `info` },
+      { label: `Actualización con más permisos`, status: `Exige re-aprobación manual`, kind: `warn` }
+    ],
+    code: `// Pantalla de consentimiento antes de instalar slack-notify:\n// 1. Leer tu contenido (content:read)\n// 2. Realizar peticiones de red a: hooks.slack.com\n// Sin acceso: variables de entorno, sistema de archivos, almacenamiento ajeno, hosts no declarados.`,
+    note: `Con el registro sobre AT Protocol (plugins.emdashcms.com), puedes fijar registry: { minimumReleaseAge: "48h" } como periodo de enfriamiento ante versiones recién publicadas.`
+  },
+  redirects: {
+    badge: `Permiso de escritura sensible`,
+    wp: [
+      { label: `Tabla de redirecciones y rutas`, status: `Modificable sin consentimiento`, kind: `err` },
+      { label: `Interceptar peticiones HTTP`, status: `Posible mediante hooks globales`, kind: `err` },
+      { label: `Base de datos completa`, status: `Lectura y borrado sin restricciones`, kind: `err` }
+    ],
+    em: [
+      { label: `Escritura de redirecciones (redirects:write)`, status: `Permitido tras aprobación explícita`, kind: `warn` },
+      { label: `Contenido, usuarios y medios`, status: `API omitida por el runtime`, kind: `info` },
+      { label: `Variables de entorno y archivos`, status: `Inexistentes en el sandbox`, kind: `info` }
+    ],
+    code: `// El sandbox limita el radio de explosión al manifiesto,\n// pero no convierte en inofensivo un permiso aprobado:\ncapabilities: ["redirects:write"] // Permite alterar a dónde van tus visitantes.`,
+    note: `El aislamiento acota el daño a lo concedido, pero no sustituye la revisión de permisos: aprobar redirects:write permite a un plugin redirigir tráfico legítimo del sitio si resulta comprometido.`
+  }
+};
+
+const STACK_PROFILES = {
+  cf: {
+    specs: [
+      { label: `Base de datos`, val: `Cloudflare D1 (binding DB)`, note: `Aprovisionada al primer cf deploy o wrangler deploy; Time Travel para recuperación.` },
+      { label: `Medios y respaldos`, val: `Cloudflare R2 (binding MEDIA)`, note: `Transformaciones vía binding IMAGES (5.000 gratis/mes). Respaldos JSON bajo backups/.` },
+      { label: `Sandbox de plugins`, val: `Dynamic Workers (LOADER)`, note: `Requiere plan Workers Paid (desde 5 USD/mes). En plan Free debe comentarse el binding.` },
+      { label: `Co-edición y Crons`, val: `Durable Object EmDashRoom + Cron`, note: `Triggers cada minuto (* * * * *) en cloudflare.config.ts o wrangler.jsonc.` }
+    ],
+    gotcha: `Si activas replicación de lectura en D1 (session: "auto") junto al flag global_fetch_strictly_public, las peticiones SSR pueden quedarse colgadas en silencio tras aprovisionar las réplicas. Además, en entornos preview crea siempre un D1 y un R2 separados.`
+  },
+  node: {
+    specs: [
+      { label: `Base de datos`, val: `SQLite (WAL), PostgreSQL o libSQL/Turso`, note: `Node.js ≥ 22.16 / 22.23.4. En PostgreSQL, usa un único rol propietario estable para ALTER TABLE.` },
+      { label: `Medios y respaldos`, val: `Disco local (./uploads) o S3`, note: `Coolify, Railway y Fly funcionan montando volumen persistente en /app/data.` },
+      { label: `Sandbox de plugins`, val: `Subproceso workerd gratuito`, note: `Mediante @emdash-cms/sandbox-workerd (sin cuenta Cloudflare; límites de tiempo de reloj).` },
+      { label: `Arranque y Crons`, val: `node --env-file=.env ./dist/server/entry.mjs`, note: `El punto de entrada compilado NO carga .env automáticamente si olvidas --env-file.` }
+    ],
+    gotcha: `EmDash abre SQLite en modo WAL: nunca alojes el archivo .db en un sistema de archivos en red (NFS o SMB), donde fallan los bloqueos. En Vercel o Netlify (sin disco persistente ni scheduler continuo), descarta SQLite y trata el despliegue como no verificado.`
+  },
+  hyperdrive: {
+    specs: [
+      { label: `Base de datos`, val: `PostgreSQL vía Cloudflare Hyperdrive`, note: `Conecta Workers con instancias Postgres externas como Neon o PlanetScale.` },
+      { label: `Medios y respaldos`, val: `Cloudflare R2 (binding MEDIA)`, note: `Ten en cuenta que los backups del CMS guardan metadatos, no los archivos binarios del bucket.` },
+      { label: `Sandbox de plugins`, val: `No disponible (solo D1)`, note: `Los plugins en sandbox sobre Cloudflare Workers están limitados exclusivamente a D1.` },
+      { label: `Migraciones`, val: `npx emdash migrate (CLI)`, note: `El CLI no carga .env ni .dev.vars solo; exporta credenciales en el shell antes de migrar.` }
+    ],
+    gotcha: `Con Hyperdrive renuncias al sandbox de plugins de EmDash en Cloudflare, y en Postgres debes mantener un rol dueño de todas las tablas ec_* para no recibir errores «must be owner of table» cuando un editor modifique campos.`
+  }
+};
+
+const CLI_PHASES = {
+  seed: {
+    title: `1. Arranque inicial con seed.json`,
+    desc: `Al crear un proyecto o exportar un entorno, npx emdash export-seed guarda colecciones, campos, taxonomías, menús y ajustes en JSON. Un entorno vacío arranca desde esa semilla.`,
+    rule: `Regla crítica: los archivos seed solo sirven en el arranque inicial. Desplegar un seed.json modificado contra una base de datos ya existente no hace absolutamente nada.`,
+    cmd: `# Exportar esquema y contenido desde SQLite o D1 local\nnpx emdash export-seed --with-content > .emdash/seed.json\n\n# Inicializar una base SQLite limpia\nnpx emdash init\nnpx emdash seed .emdash/seed.json`
+  },
+  types: {
+    title: `2. Generación de tipos TypeScript`,
+    desc: `Como el esquema reside en SQL (ec_posts, etc.) y no en código, npx emdash types consulta una instancia en ejecución (por defecto http://localhost:4321 con dev bypass) y regenera .emdash/types.ts.`,
+    rule: `Regla crítica: no hagas commit de tipos regenerados por un servidor dev conectado a una base de datos local desactualizada; romperás el tipado en el repositorio.`,
+    cmd: `# Generar tipos desde el servidor local en desarrollo\nnpx emdash types\n\n# Diagnosticar migraciones, cron triggers y tablas SQL\nnpx emdash doctor`
+  },
+  transfer: {
+    title: `3. Transferencia completa (.emdash)`,
+    desc: `Empaqueta esquema, entradas, taxonomías y medios para mover sitios completos entre motores distintos (por ejemplo de SQLite local a Cloudflare D1 o PostgreSQL) verificando integridad SHA-256.`,
+    rule: `Regla crítica: tras ejecutar la migración 096 de EmDash 1.5, versiones anteriores del CMS ya no pueden exportar ni importar desde ese sitio vía Site Transfer.`,
+    cmd: `# 1. Exportar paquete verificado\nnpx emdash site export --output respaldo.emdash\n\n# 2. Analizar compatibilidad y autores en destino\nnpx emdash site import respaldo.emdash --analyze\n\n# 3. Ejecutar la importación verificada\nnpx emdash site import respaldo.emdash --execute`
+  },
+  upgrade: {
+    title: `4. Actualización segura de versiones`,
+    desc: `Desde EmDash 1.2, npx upgrade-emdash actualiza dependencias, refresca habilidades para agentes y escribe una orden de trabajo en .emdash/UPGRADE.md sin tocar tu código ni migrar automáticamente.`,
+    rule: `Regla crítica: en 1.5, emdash y @emdash-cms/cloudflare exigen coincidencia exacta de versión (lockstep). Realiza copia de seguridad D1/R2 antes de arrancar con migraciones nuevas.`,
+    cmd: `# Revisar el plan de actualización sin cambios\nnpx upgrade-emdash@latest --dry-run\n\n# Aplicar actualización y migrar BD antes de abrir tráfico\nnpx upgrade-emdash@latest\nnpx emdash migrate`
+  }
+};
+
+const ACCESS_ROUTES = {
+  admin: {
+    path: `/_emdash/admin`,
+    actor: `Editor autenticado`,
+    needsBypass: false,
+    stages: (bypass) => [
+      { step: `1. Borde Cloudflare Access`, head: `Política Allow /_emdash/*`, desc: `Sin sesión válida, redirige al proveedor de identidad corporativo (IdP). Si autentica, adjunta la cabecera firmada Cf-Access-Jwt-Assertion.`, state: `pass` },
+      { step: `2. Aplicación Bypass`, head: `No coincide`, desc: `La ruta de administración no figura en la segunda aplicación Bypass, por lo que mantiene protección Zero Trust estricta.`, state: `pass` },
+      { step: `3. EmDash Worker`, head: `Acceso concedido`, desc: `EmDash valida firma, emisor y CF_ACCESS_AUDIENCE, mapea los grupos del IdP al rol local y crea la sesión Astro. Passkeys y magic links permanecen desactivados.`, state: `pass` }
+    ]
+  },
+  media: {
+    path: `/_emdash/api/media/file/hero.jpg`,
+    actor: `Visitante anónimo (sin publicUrl en R2)`,
+    needsBypass: true,
+    stages: (bypass) => bypass ? [
+      { step: `1. Borde Cloudflare Access`, head: `Coincide con App más específica`, desc: `Access evalúa la ruta más específica primero y aplica la política Bypass (Everyone) sobre /_emdash/api/media/file.`, state: `pass` },
+      { step: `2. Reenvío al Worker`, head: `Sin redirección al IdP`, desc: `La petición del navegador anónimo llega directamente al Worker sin exigir login corporativo.`, state: `pass` },
+      { step: `3. EmDash Worker`, head: `HTTP 200 · Imagen servida`, desc: `EmDash lee los bytes desde el binding R2 y aplica la transformación de tamaño interna sin hacer fetch HTTP externo.`, state: `pass` }
+    ] : [
+      { step: `1. Borde Cloudflare Access`, head: `Capturada por Allow /_emdash/*`, desc: `Sin la 2.ª aplicación Bypass, cualquier petición a /_emdash/* sin cookie de Access es interceptada en el borde.`, state: `blocked` },
+      { step: `2. Redirección al IdP`, head: `HTTP 302 → Pantalla de login`, desc: `El navegador recibe HTML de inicio de sesión en lugar de los bytes JPEG/AVIF de la imagen.`, state: `blocked` },
+      { step: `3. Resultado en el sitio`, head: `Imágenes rotas para el público`, desc: `Todas las imágenes servidas por la ruta interna fallan para cualquier visitante que no sea empleado de la organización.`, state: `blocked` }
+    ]
+  },
+  search: {
+    path: `/_emdash/api/search?q=astro`,
+    actor: `Visitante anónimo usando la barra de búsqueda`,
+    needsBypass: true,
+    stages: (bypass) => bypass ? [
+      { step: `1. Borde Cloudflare Access`, head: `Política Bypass Everyone`, desc: `La ruta /_emdash/api/search tiene prioridad sobre el comodín /_emdash/* general.`, state: `pass` },
+      { step: `2. Reenvío al Worker`, head: `Petición limpia`, desc: `La consulta de búsqueda FTS5 llega al Worker sin exigir token JWT de Access.`, state: `pass` },
+      { step: `3. EmDash Worker`, head: `HTTP 200 · Resultados JSON`, desc: `El buscador en vivo devuelve los resultados públicos indexados con normalidad.`, state: `pass` }
+    ] : [
+      { step: `1. Borde Cloudflare Access`, head: `Bloqueo en /_emdash/*`, desc: `La petición XHR/fetch del buscador queda atrapada por la política Allow principal.`, state: `blocked` },
+      { step: `2. Respuesta CORS / Login`, head: `Redirección al IdP`, desc: `El cliente espera JSON pero recibe una redirección al login corporativo.`, state: `blocked` },
+      { step: `3. Resultado en el sitio`, head: `Buscador inoperativo`, desc: `La caja de búsqueda en vivo falla silenciosamente para los lectores públicos.`, state: `blocked` }
+    ]
+  },
+  stats: {
+    path: `/_emdash/api/search/stats`,
+    actor: `Visitante anónimo (intentando leer analíticas internas)`,
+    needsBypass: false,
+    stages: (bypass) => bypass ? [
+      { step: `1. Borde Cloudflare Access`, head: `Cubierta por Bypass /_emdash/api/search`, desc: `En Cloudflare Access, una ruta cubre sus subrutas: el Bypass sobre /_emdash/api/search deja pasar la petición hacia el Worker.`, state: `pass` },
+      { step: `2. Capa de autorización EmDash`, head: `Comprobación interna de sesión`, desc: `Aunque Access dejó pasar la petición por herencia de ruta, EmDash verifica la sesión administrativa en la ruta stats.`, state: `pass` },
+      { step: `3. EmDash Worker`, head: `HTTP 401/403 · Rechazado`, desc: `EmDash rechaza de forma segura cualquier petición a rutas exclusivas de admin sin usuario autenticado.`, state: `pass` }
+    ] : [
+      { step: `1. Borde Cloudflare Access`, head: `Bloqueado en Allow /_emdash/*`, desc: `Access exige JWT corporativo antes de alcanzar el Worker.`, state: `pass` },
+      { step: `2. Sin sesión corporativa`, head: `Redirección al IdP`, desc: `El atacante o visitante anónimo no alcanza el origen.`, state: `pass` },
+      { step: `3. Defensa en profundidad`, head: `Protegido`, desc: `Tanto el borde como la aplicación rechazan el acceso sin sesión.`, state: `pass` }
+    ]
+  },
+  comments: {
+    path: `/_emdash/api/comments`,
+    actor: `Visitante leyendo o enviando un comentario`,
+    needsBypass: true,
+    stages: (bypass) => bypass ? [
+      { step: `1. Borde Cloudflare Access`, head: `Política Bypass Everyone`, desc: `Access permite el paso público de lectura y envío de comentarios.`, state: `pass` },
+      { step: `2. EmDash Worker`, head: `Moderación activa`, desc: `EmDash procesa la lista de comentarios o almacena el nuevo comentario sujeto a moderación.`, state: `pass` },
+      { step: `3. Resultado en el sitio`, head: `Comentarios operativos`, desc: `Los lectores interactúan con normalidad sin necesidad de cuenta corporativa.`, state: `pass` }
+    ] : [
+      { step: `1. Borde Cloudflare Access`, head: `Bloqueado por Allow /_emdash/*`, desc: `Falta añadir /_emdash/api/comments a la aplicación Bypass.`, state: `blocked` },
+      { step: `2. Redirección al IdP`, head: `Fallo al cargar/enviar`, desc: `El componente de comentarios falla al no recibir respuesta JSON del servidor.`, state: `blocked` },
+      { step: `3. Resultado en el sitio`, head: `Sección rota`, desc: `Los visitantes no ven comentarios ni pueden enviar nuevos mensajes.`, state: `blocked` }
+    ]
+  },
+  plugin: {
+    path: `/_emdash/api/plugins/emdash-forms/submit`,
+    actor: `Visitante enviando un formulario de contacto`,
+    needsBypass: true,
+    stages: (bypass) => bypass ? [
+      { step: `1. Borde Cloudflare Access`, head: `Ruta pública de plugin en Bypass`, desc: `Cada ruta marcada como pública por un plugin se añade explícitamente a la aplicación Bypass.`, state: `pass` },
+      { step: `2. EmDash Worker`, head: `Sandbox del plugin`, desc: `EmDash ejecuta el manejador del plugin dentro de sus capacidades aprobadas.`, state: `pass` },
+      { step: `3. Resultado en el sitio`, head: `Formulario enviado`, desc: `El visitante recibe confirmación sin toparse con la pantalla corporativa de Access.`, state: `pass` }
+    ] : [
+      { step: `1. Borde Cloudflare Access`, head: `Bloqueado por Allow /_emdash/*`, desc: `La ruta pública del plugin no figura en la aplicación Bypass.`, state: `blocked` },
+      { step: `2. Redirección al IdP`, head: `Envío bloqueado`, desc: `Al enviar el formulario, el navegador es redirigido a iniciar sesión en tu proveedor corporativo.`, state: `blocked` },
+      { step: `3. Resultado en el sitio`, head: `Formularios inutilizables`, desc: `Cualquier visitante externo pierde la capacidad de enviar formularios.`, state: `blocked` }
+    ]
+  }
+};
+
+const MCP_GROUPS = [
+  { name: `Contenido`, count: 16, role: `Colaborador / Autor (borradores) · Editor+ (publicar/borrar)`, desc: `Listar, obtener, crear, actualizar, enviar a papelera, restaurar, borrar permanentemente, publicar, despublicar, programar, desprogramar, comparar borrador vs. publicado, descartar borrador, duplicar, listar traducciones y papelera.`, note: `Con co-edición 1.5 activa, publicar, despublicar, programar o descartar vía MCP puede devolver 409 CONFLICT si un humano tiene cambios sin guardar; el agente debe releer y reintentar.` },
+  { name: `Esquema`, count: 14, role: `Administrador recomendado (restringir en agentes editoriales)`, desc: `Crear, actualizar, eliminar y reordenar colecciones, campos y tipos de bloque directamente en la base de datos SQL.`, note: `Desmarca estos scopes en la pantalla de consentimiento OAuth si el agente solo debe redactar artículos.` },
+  { name: `Taxonomías`, count: 10, role: `Autor / Editor`, desc: `Gestionar definiciones de taxonomías (categorías, etiquetas jerárquicas o planas), términos y sus traducciones.`, note: `Útil para etiquetado automático supervisado antes de revisión editorial.` },
+  { name: `Transferencia de sitio`, count: 8, role: `Administrador únicamente`, desc: `Comprobar capacidades, iniciar y consultar exportaciones, analizar paquetes, iniciar, verificar, reanudar y obtener recibo de importación.`, note: `Alto impacto operativo: mantener desactivado para asistentes cotidianos.` },
+  { name: `Multimedia`, count: 7, role: `Autor / Editor`, desc: `Listar, obtener, subir (base64), confirmar subida firmada, actualizar metadatos, eliminar y reparar el índice de uso multimedia.`, note: `Ten en cuenta el límite de consultas por petición en D1 al reparar índices en colecciones grandes.` },
+  { name: `Menús`, count: 7, role: `Editor / Administrador`, desc: `Listar, obtener, crear, actualizar y eliminar menús de navegación, además de reemplazar todos sus elementos de una vez.`, note: `Los cambios de navegación pueden invalidar el chrome en caché si usas middleware con chromeCacheTags().` },
+  { name: `Firmas (Bylines)`, count: 6, role: `Autor / Editor`, desc: `Crear, leer, actualizar y eliminar perfiles de autoría (incluidos autores invitados sin cuenta) y listar sus traducciones.`, note: `Permite atribuir artículos sin crear cuentas de acceso administrativo.` },
+  { name: `Comentarios editoriales`, count: 5, role: `Colaborador+`, desc: `Hilos de revisión privados internos sobre entradas, totalmente separados de los comentarios públicos de visitantes.`, note: `Canal ideal para que un agente deje sugerencias de estilo o verificación sin alterar el borrador.` },
+  { name: `Revisiones`, count: 2, role: `Editor`, desc: `Listar historial de revisiones de una entrada y restaurar una versión anterior.`, note: `En EmDash 1.5, el autoguardado ya no pisa las revisiones guardadas manualmente.` },
+  { name: `Ajustes`, count: 2, role: `Administrador únicamente`, desc: `Leer y actualizar los ajustes generales del sitio (título, descripción, URL del sitio).`, note: `Evita otorgar escritura de ajustes a agentes de contenido para no alterar el dominio o SEO global.` },
+  { name: `Búsqueda`, count: 1, role: `Colaborador+ (solo lectura)`, desc: `Buscar contenido indexado en el sitio mediante FTS5.`, note: `Es un punto de partida seguro junto con lectura y creación de borradores.` }
+];
+
+const CHECKLIST_ITEMS = [
+  { id: `c1`, cat: `graft`, catLabel: `Injerto Astro (#962)`, title: `Configurar experimental.cache.provider en astro.config`, symptom: `Síntoma: HTTP 500 al pulsar Publicar/Despublicar: TypeError: Cannot read properties of undefined (reading 'enabled').`, fix: `Solución: Habilita experimental: { cache: { provider: memoryCache() } } o el proveedor correspondiente en el proyecto host.` },
+  { id: `c2`, cat: `graft`, catLabel: `Injerto Astro (#962)`, title: `Registrar react() en integrations de Astro`, symptom: `Síntoma: /_emdash/admin devuelve HTTP 200 pero se queda bloqueado indefinidamente en «Loading EmDash...».`, fix: `Solución: Instalar @astrojs/react no basta; añade react() dentro de integrations: [...] en astro.config.mjs.` },
+  { id: `c3`, cat: `graft`, catLabel: `Injerto Astro (#962)`, title: `Resolver peer dependencies de TipTap bajo npm --legacy-peer-deps`, symptom: `Síntoma: Vite/esbuild falla al compilar por importaciones faltantes en @tiptap/extension-drag-handle.`, fix: `Solución: Instala explícitamente @tiptap/y-tiptap, @tiptap/extension-collaboration, yjs y y-protocols si no usas pnpm con auto-install-peers.` },
+  { id: `c4`, cat: `cache`, catLabel: `Caché y CDN`, title: `Evitar reglas routeRules comodín en raíz como /[...slug]`, symptom: `Síntoma: La caché del borde empieza a guardar y servir respuestas del panel /_emdash/* o APIs privadas.`, fix: `Solución: Define routeRules explícitas por sección (/blog/[...path], /guides/[...path]) y maneja páginas raíz en src/pages/[slug].astro.` },
+  { id: `c5`, cat: `cache`, catLabel: `Caché y CDN`, title: `Fijar toolbar: "client" si hay caché perimetral`, symptom: `Síntoma: Editores autenticados reciben la copia anónima cacheada y desaparece su barra de edición visual.`, fix: `Solución: Configura toolbar: "client" en emdash() y etiqueta el chrome solo cuando context.cache.options.maxAge !== undefined.` },
+  { id: `c6`, cat: `cache`, catLabel: `Caché y CDN`, title: `Vigilar las 5.000 transformaciones/mes en Cloudflare Images`, symptom: `Síntoma: Al superar el límite gratuito aparecen errores 9422 (500 desde publicUrl; imagen original sin escalar en ruta interna).`, fix: `Solución: Calcula 1 transformación única por imagen y tamaño al mes; usa imageService: "passthrough" si prefieres omitir transformaciones.` },
+  { id: `c7`, cat: `data`, catLabel: `BD, Medios y Rutas`, title: `Desactivar D1 session: "auto" si usas global_fetch_strictly_public`, symptom: `Síntoma: Peticiones SSR colgadas en silencio tras aprovisionarse las réplicas de lectura en Cloudflare D1.`, fix: `Solución: Deja session: "disabled" en d1() si tu Worker requiere el flag global_fetch_strictly_public.` },
+  { id: `c8`, cat: `data`, catLabel: `BD, Medios y Rutas`, title: `Incluir data.db-* en .gitignore (archivos WAL/SHM)`, symptom: `Síntoma: git add -A expone data.db-wal y data.db-shm con el correo del admin y borradores mientras corre el servidor dev.`, fix: `Solución: Añade data.db* a .gitignore antes del primer commit; plantillas tempranas (1.0.1) solo ignoraban data.db.` },
+  { id: `c9`, cat: `data`, catLabel: `BD, Medios y Rutas`, title: `Bloquear el prefijo backups/ en buckets R2 públicos`, symptom: `Síntoma: Si expones publicUrl en R2 sin reglas, los respaldos JSON automáticos bajo backups/ quedan accesibles por HTTP.`, fix: `Solución: Restringe el acceso público del bucket excluyendo el prefijo backups/ o sirve medios vía /_emdash/api/media/file/.` },
+  { id: `c10`, cat: `data`, catLabel: `BD, Medios y Rutas`, title: `No activar prefixDefaultLocale: true en i18n de Astro`, symptom: `Síntoma: Visitar /_emdash/admin devuelve HTTP 404 tras configurar localización en Astro.`, fix: `Solución: Mantén prefixDefaultLocale en false y gestiona los prefijos de idioma mediante redirecciones explícitas al frente.` }
+];
+
+// === ESTADO PERSISTENTE ===
+let appState = {
+  pluginScenario: `notify`,
+  stackProfile: `cf`,
+  cliPhase: `seed`,
+  accessBypass: false,
+  accessRoute: `admin`,
+  mcpGroupIdx: 0,
+  acceptMode: `html`,
+  checkFilter: `all`,
+  checkedIds: []
+};
+
+let mcpChartInstance = null;
+
+async function saveState() {
+  if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+    try {
+      await window.notebookAppApi.setAppState(appState);
+    } catch (e) {
+      // Silencio seguro si el entorno de vista previa bloquea escritura
+    }
+  }
+}
+
+// === RENDERIZADORES ===
+function renderPluginScenario() {
+  const data = PLUGIN_SCENARIOS[appState.pluginScenario] || PLUGIN_SCENARIOS.notify;
+  const wpList = document.getElementById(`wp-perm-list`);
+  const emList = document.getElementById(`em-perm-list`);
+  const badge = document.getElementById(`em-perm-badge`);
+  const code = document.getElementById(`plugin-manifest-code`);
+  const note = document.getElementById(`plugin-note-text`);
+
+  [`notify`, `slack`, `redirects`].forEach((k) => {
+    const b = document.getElementById(`btn-plug-` + k);
+    if (b) b.classList.toggle(`is-active`, appState.pluginScenario === k);
+  });
+
+  if (wpList) {
+    wpList.innerHTML = data.wp.map((item) => {
+      return `<li class="perm-item"><span>${item.label}</span><span class="chip chip-err">${item.status}</span></li>`;
+    }).join(``);
+  }
+  if (emList) {
+    emList.innerHTML = data.em.map((item) => {
+      const cls = item.kind === `ok` ? `chip-ok` : (item.kind === `warn` ? `chip-warn` : `chip-info`);
+      return `<li class="perm-item"><span>${item.label}</span><span class="chip ${cls}">${item.status}</span></li>`;
+    }).join(``);
+  }
+  if (badge) badge.textContent = data.badge;
+  if (code) code.textContent = data.code;
+  if (note) note.textContent = data.note;
+}
+
+function selectPluginScenario(key) {
+  appState.pluginScenario = key;
+  renderPluginScenario();
+  saveState();
+}
+
+function renderStackProfile() {
+  const data = STACK_PROFILES[appState.stackProfile] || STACK_PROFILES.cf;
+  const grid = document.getElementById(`stack-spec-grid`);
+  const gotcha = document.getElementById(`stack-gotcha-text`);
+
+  [`cf`, `node`, `hyperdrive`].forEach((k) => {
+    const b = document.getElementById(`btn-stack-` + k);
+    if (b) b.classList.toggle(`is-active`, appState.stackProfile === k);
+  });
+
+  if (grid) {
+    grid.innerHTML = data.specs.map((s) => {
+      return `<div class="spec-item"><div class="spec-label">${s.label}</div><div class="spec-val">${s.val}</div><div class="spec-note">${s.note}</div></div>`;
+    }).join(``);
+  }
+  if (gotcha) gotcha.textContent = data.gotcha;
+}
+
+function selectStack(key) {
+  appState.stackProfile = key;
+  renderStackProfile();
+  saveState();
+}
+
+function renderCliPhase() {
+  const data = CLI_PHASES[appState.cliPhase] || CLI_PHASES.seed;
+  [`seed`, `types`, `transfer`, `upgrade`].forEach((k) => {
+    const b = document.getElementById(`btn-cli-` + k);
+    if (b) b.classList.toggle(`is-active`, appState.cliPhase === k);
+  });
+
+  const t = document.getElementById(`cli-phase-title`);
+  const d = document.getElementById(`cli-phase-desc`);
+  const r = document.getElementById(`cli-phase-rule`);
+  const c = document.getElementById(`cli-phase-cmd`);
+
+  if (t) t.textContent = data.title;
+  if (d) d.textContent = data.desc;
+  if (r) r.textContent = data.rule;
+  if (c) c.textContent = data.cmd;
+}
+
+function selectCliPhase(key) {
+  appState.cliPhase = key;
+  renderCliPhase();
+  saveState();
+}
+
+function renderAccessSimulator() {
+  const toggleBtn = document.getElementById(`btn-bypass-toggle`);
+  const dot = document.getElementById(`bypass-status-dot`);
+  const out = document.getElementById(`access-trace-output`);
+
+  if (toggleBtn) toggleBtn.setAttribute(`aria-pressed`, String(appState.accessBypass));
+  if (dot) {
+    dot.textContent = appState.accessBypass ? `Activa` : `Desactivada`;
+    dot.className = appState.accessBypass ? `chip chip-ok` : `chip chip-err`;
+  }
+
+  Object.keys(ACCESS_ROUTES).forEach((k) => {
+    const b = document.getElementById(`route-` + k);
+    if (b) b.classList.toggle(`is-active`, appState.accessRoute === k);
+  });
+
+  const route = ACCESS_ROUTES[appState.accessRoute] || ACCESS_ROUTES.admin;
+  const stages = route.stages(appState.accessBypass);
+
+  if (out) {
+    out.innerHTML = stages.map((st) => {
+      const cardClass = st.state === `blocked` ? `trace-card is-blocked` : `trace-card is-pass`;
+      return `<div class="${cardClass}"><div class="trace-step">${st.step}</div><div class="trace-head">${st.head}</div><p>${st.desc}</p></div>`;
+    }).join(``);
+  }
+}
+
+function toggleAccessBypass() {
+  appState.accessBypass = !appState.accessBypass;
+  renderAccessSimulator();
+  saveState();
+}
+
+function selectAccessRoute(routeKey) {
+  appState.accessRoute = routeKey;
+  renderAccessSimulator();
+  saveState();
+}
+
+function renderMcpDetail() {
+  const idx = Math.max(0, Math.min(MCP_GROUPS.length - 1, appState.mcpGroupIdx));
+  const grp = MCP_GROUPS[idx];
+  const badge = document.getElementById(`mcp-selected-badge`);
+  const title = document.getElementById(`mcp-detail-title`);
+  const desc = document.getElementById(`mcp-detail-desc`);
+  const role = document.getElementById(`mcp-detail-role`);
+  const note = document.getElementById(`mcp-detail-note`);
+
+  if (badge) badge.textContent = `Grupo activo: ${grp.name} (${grp.count})`;
+  if (title) title.innerHTML = `<span>${grp.name}</span><span class="chip chip-gold">${grp.count} herramientas</span>`;
+  if (desc) desc.textContent = grp.desc;
+  if (role) role.textContent = `Rol sugerido: ${grp.role}`;
+  if (note) note.textContent = grp.note;
+
+  if (mcpChartInstance) {
+    const styles = getComputedStyle(document.documentElement);
+    const activeColor = styles.getPropertyValue(`--data-2`).trim();
+    const baseColor = styles.getPropertyValue(`--data-1`).trim();
+    mcpChartInstance.data.datasets[0].backgroundColor = MCP_GROUPS.map((_, i) => i === idx ? activeColor : baseColor);
+    mcpChartInstance.update();
+  }
+}
+
+function initMcpChart() {
+  const canvas = document.getElementById(`mcpChart`);
+  if (!canvas || typeof Chart === `undefined`) return;
+
+  const styles = getComputedStyle(document.documentElement);
+  const baseColor = styles.getPropertyValue(`--data-1`).trim();
+  const activeColor = styles.getPropertyValue(`--data-2`).trim();
+  const gridColor = styles.getPropertyValue(`--outline-variant`).trim();
+  const labelColor = styles.getPropertyValue(`--on-surface-variant`).trim();
+
+  mcpChartInstance = new Chart(canvas, {
+    type: `bar`,
+    data: {
+      labels: MCP_GROUPS.map((g) => g.name),
+      datasets: [{
+        label: `Herramientas MCP`,
+        data: MCP_GROUPS.map((g) => g.count),
+        backgroundColor: MCP_GROUPS.map((_, i) => i === appState.mcpGroupIdx ? activeColor : baseColor),
+        borderRadius: 3,
+        barThickness: 18
+      }]
+    },
+    options: {
+      indexAxis: `y`,
+      responsive: true,
+      maintainAspectRatio: false,
+      onClick: (evt, elements) => {
+        if (elements && elements.length > 0) {
+          appState.mcpGroupIdx = elements[0].index;
+          renderMcpDetail();
+          saveState();
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => `${ctx.parsed.x} herramientas en el núcleo`
+          }
+        }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          grid: { color: gridColor },
+          ticks: { color: labelColor, font: { family: `Geist Mono`, size: 11 } }
+        },
+        y: {
+          grid: { display: false },
+          ticks: { color: labelColor, font: { family: `Plus Jakarta Sans`, size: 12, weight: `600` } }
+        }
+      }
+    }
+  });
+}
+
+function renderAcceptSimulator() {
+  const isMd = appState.acceptMode === `md`;
+  const bHtml = document.getElementById(`btn-accept-html`);
+  const bMd = document.getElementById(`btn-accept-md`);
+  const explain = document.getElementById(`accept-explain`);
+  const output = document.getElementById(`accept-http-output`);
+
+  if (bHtml) bHtml.classList.toggle(`is-active`, !isMd);
+  if (bMd) bMd.classList.toggle(`is-active`, isMd);
+
+  if (explain) {
+    explain.textContent = isMd
+      ? `Cuando un agente solicita Accept: text/markdown, el analizador RFC 9110 elige la variante Markdown (sin crear rutas .md separadas). La cabecera Vary: Accept indica a Workers Cache que almacene esta copia separada de la respuesta HTML.`
+      : `Cuando un navegador humano envía su larga cabecera Accept estándar, el negociador elige text/html con el componente <PortableText /> renderizado. Ambos cuerpos devuelven Vary: Accept para evitar que un lector reciba Markdown en caché.`;
+  }
+  if (output) {
+    output.textContent = isMd
+      ? `GET /blog/emdash-en-astro HTTP/1.1\nAccept: text/markdown\n\n< HTTP/1.1 200 OK\n< Content-Type: text/markdown; charset=utf-8\n< Vary: Accept\n< Cache-Control: public, max-age=300, stale-while-revalidate=86400\n\n# Guía de arquitectura EmDash\n\nContenido convertido desde Portable Text y widgets aplanados…`
+      : `GET /blog/emdash-en-astro HTTP/1.1\nAccept: text/html,application/xhtml+xml,*/*;q=0.8\n\n< HTTP/1.1 200 OK\n< Content-Type: text/html; charset=utf-8\n< Vary: Accept\n< Cache-Control: public, max-age=300, stale-while-revalidate=86400\n\n<!DOCTYPE html><html>…<article><h1>Guía de arquitectura EmDash</h1>…</article></html>`;
+  }
+}
+
+function selectAcceptMode(mode) {
+  appState.acceptMode = mode;
+  renderAcceptSimulator();
+  saveState();
+}
+
+function renderChecklist() {
+  const container = document.getElementById(`checklist-container`);
+  const counter = document.getElementById(`check-counter`);
+  const fill = document.getElementById(`check-progress-fill`);
+
+  [`all`, `graft`, `cache`, `data`].forEach((f) => {
+    const b = document.getElementById(`flt-` + f);
+    if (b) b.classList.toggle(`is-active`, appState.checkFilter === f);
+  });
+
+  const doneSet = new Set(appState.checkedIds || []);
+  const doneCount = doneSet.size;
+  const total = CHECKLIST_ITEMS.length;
+
+  if (counter) counter.textContent = `${doneCount} / ${total}`;
+  if (fill) fill.style.width = `${Math.round((doneCount / total) * 100)}%`;
+
+  const visible = CHECKLIST_ITEMS.filter((item) => {
+    return appState.checkFilter === `all` || item.cat === appState.checkFilter;
+  });
+
+  if (container) {
+    container.innerHTML = visible.map((item) => {
+      const isDone = doneSet.has(item.id);
+      const cardCls = isDone ? `check-card is-done` : `check-card`;
+      const mark = isDone ? `✓` : ` `;
+      const statusChip = isDone
+        ? `<span class="chip chip-ok">Verificado</span>`
+        : `<span class="chip chip-info">${item.catLabel}</span>`;
+      return `<div class="${cardCls}"><button type="button" class="check-toggle" aria-pressed="${isDone}" aria-label="Marcar como verificado: ${item.title}" onclick="toggleCheckItem('${item.id}')">${mark}</button><div><div class="check-meta">${statusChip}<span class="check-title">${item.title}</span></div><p class="check-symptom">${item.symptom}</p><p class="check-fix">${item.fix}</p></div></div>`;
+    }).join(``);
+  }
+}
+
+function filterChecklist(cat) {
+  appState.checkFilter = cat;
+  renderChecklist();
+  saveState();
+}
+
+function toggleCheckItem(id) {
+  const list = Array.isArray(appState.checkedIds) ? appState.checkedIds.slice() : [];
+  const pos = list.indexOf(id);
+  if (pos >= 0) {
+    list.splice(pos, 1);
+  } else {
+    list.push(id);
+  }
+  appState.checkedIds = list;
+  renderChecklist();
+  saveState();
+}
+
+function handleResetChecklist(btn) {
+  if (!btn) return;
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.className = `btn btn-danger`;
+    btn.textContent = `Confirmar reinicio`;
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.className = `btn btn-gold`;
+  btn.textContent = `Restablecer lista`;
+  appState.checkedIds = [];
+  renderChecklist();
+  saveState();
+}
+
+// === REVELADO PROGRESIVO CON INTERSECTION OBSERVER ===
+function initScrollReveal() {
+  const sections = document.querySelectorAll(`.reveal-section`);
+  if (!(`IntersectionObserver` in window)) return;
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add(`is-visible`);
+        entry.target.classList.remove(`will-reveal`);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  sections.forEach((sec) => {
+    const rect = sec.getBoundingClientRect();
+    if (rect.top > window.innerHeight * 0.95) {
+      sec.classList.add(`will-reveal`);
+      observer.observe(sec);
+    }
+  });
+}
+
+// === INICIALIZACIÓN ===
+async function initApp() {
+  if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+    try {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && typeof saved === `object`) {
+        appState = Object.assign({}, appState, saved);
+      }
+    } catch (e) {
+      // Continuar con estado inicial por defecto
+    }
+  }
+
+  renderPluginScenario();
+  renderStackProfile();
+  renderCliPhase();
+  renderAccessSimulator();
+  initMcpChart();
+  renderMcpDetail();
+  renderAcceptSimulator();
+  renderChecklist();
+  initScrollReveal();
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener(`DOMContentLoaded`, initApp);
+</script>
+</body>
+</html>
