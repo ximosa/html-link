@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>html-link · Índice de páginas</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; background: #f7f8fa; color: #1f2937; line-height: 1.5; }
+  .container { max-width: 720px; margin: 0 auto; padding: 2rem 1rem; }
+  header { margin-bottom: 1.5rem; }
+  h1 { font-size: 1.25rem; font-weight: 600; color: #111827; }
+  .subtitle { color: #6b7280; font-size: 0.875rem; margin-top: 0.25rem; }
+  .search { width: 100%; max-width: 480px; padding: 0.6rem 0.8rem; font-size: 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; margin-bottom: 1.5rem; background: #fff; }
+  .search:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+  #list { display: flex; flex-direction: column; gap: 0.75rem; }
+  article { background: #fff; border: 1px solid #e5e7eb; border-radius: 0.75rem; padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; position: relative; }
+  article h3 { font-size: 1rem; font-weight: 600; }
+  article h3 a { color: #111827; text-decoration: none; }
+  article h3 a:hover { text-decoration: underline; color: #2563eb; }
+  .meta { font-size: 0.875rem; color: #6b7280; display: flex; gap: 0.75rem; align-items: center; }
+  .actions { display: flex; justify-content: flex-end; margin-top: 0.25rem; }
+  button.copy { background: #eff6ff; border: 1px solid #bfdbfe; color: #2563eb; padding: 0.35rem 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; cursor: pointer; }
+  button.copy:hover { background: #dbeafe; }
+  button.copy.copied { background: #dcfce7; border-color: #86efac; color: #166534; }
+  .empty { text-align: center; color: #6b7280; padding: 2rem; }
+  @media (max-width: 480px) {
+    .container { padding: 1rem; }
+    .actions { align-self: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>html-link</h1>
+    <p class="subtitle">Páginas HTML autocontenidas</p>
+  </header>
+  <input type="search" id="search" class="search" placeholder="Buscar por título o archivo…">
+  <div id="list" aria-live="polite"></div>
+</div>
+<script>
+(function () {
+  var baseUrl = location.href.substring(0, location.href.lastIndexOf('/') + 1);
+  var searchInput = document.getElementById('search');
+  var listEl = document.getElementById('list');
+  var pages = [];
+
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function formatDate(iso) {
+    return new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function render(items) {
+    listEl.innerHTML = '';
+    if (!items.length) {
+      listEl.innerHTML = '<p class="empty">No se encontraron páginas.</p>';
+      return;
+    }
+    items.forEach(function (page) {
+      var url = baseUrl + page.file;
+      var article = document.createElement('article');
+      article.innerHTML =
+        '<h3><a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(page.title) + '</a></h3>' +
+        '<p class="meta"><span>' + escapeHtml(page.file) + '</span><span>·</span><span>' + formatDate(page.updatedAt) + '</span></p>' +
+        '<div class="actions"><button type="button" class="copy" data-url="' + escapeHtml(url) + '">Copiar link</button></div>';
+      listEl.appendChild(article);
+    });
+    listEl.querySelectorAll('button.copy').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var url = btn.getAttribute('data-url');
+        navigator.clipboard.writeText(url).then(function () {
+          var original = btn.textContent;
+          btn.textContent = 'Copiado';
+          btn.classList.add('copied');
+          setTimeout(function () {
+            btn.textContent = original;
+            btn.classList.remove('copied');
+          }, 2000);
+        });
+      });
+    });
+  }
+
+  function filter() {
+    var q = searchInput.value.toLowerCase().trim();
+    var filtered = pages.filter(function (p) {
+      return (!q || p.title.toLowerCase().includes(q) || p.file.toLowerCase().includes(q));
+    });
+    render(filtered);
+  }
+
+  fetch('./paginas.json?t=' + Date.now())
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+      pages = data;
+      render(pages);
+      searchInput.addEventListener('input', filter);
+    })
+    .catch(function (err) {
+      console.error('Error cargando paginas.json', err);
+      listEl.innerHTML = '<p class="empty">No se pudo cargar el índice de páginas.</p>';
+    });
+})();
+</script>
+</body>
+</html>
