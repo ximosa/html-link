@@ -1,12 +1,12 @@
 [
   {
-    "file": "paginas/ejemplo.html",
-    "title": "Página de ejemplo",
-    "updatedAt": "2026-12-20T16:19:09.958Z"
-  },
-  {
     "file": "paginas/La_Web_Empresarial_2026–2027__Arquitectura,_Agentes_de_IA_.html",
     "title": "La Web Empresarial 2026–2027: Arquitectura, Agentes de IA y Estrategia",
-    "updatedAt": "2026-12-20T16:19:09.957Z"
+    "updatedAt": "2026-12-20T21:57:22.994Z"
+  },
+  {
+    "file": "paginas/EmDash_CMS__Arquitectura,_Ecosistema_y_Escollos_en_Producc.html",
+    "title": "EmDash CMS: Arquitectura, Ecosistema y Escollos en Producción",
+    "updatedAt": "2026-12-20T21:57:22.993Z"
   }
 ]
