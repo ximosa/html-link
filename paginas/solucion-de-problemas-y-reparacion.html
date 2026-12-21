@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solución de problemas y reparación</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sg-bg-override: #ffffff;
+            --sg-surface-override: #fafafa;
+            --sg-surface-alt-override: #f4f4f5;
+            --sg-text-override: #18181b;
+            --sg-muted-override: #71717a;
+            --sg-soft-override: #f1f5f9;
+            --sg-border-override: #e4e4e7;
+            --sg-accent-override: #2563eb;
+            --sg-accent-soft-override: #eff6ff;
+            --font-main: 'DM Sans', sans-serif;
+            --font-display: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            color: var(--sg-text-override);
+            background-color: var(--sg-bg-override);
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: var(--font-display);
+            letter-spacing: -0.02em;
+        }
+
+        .hero-pattern {
+            background-color: #ffffff;
+            background-image: radial-gradient(#e4e4e7 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        /* Estilos para el contenido Markdown inyectado */
+        .prose h2 { font-size: 1.875rem; font-weight: 700; margin-top: 3rem; margin-bottom: 1.5rem; color: #111827; border-bottom: 1px solid var(--sg-border-override); padding-bottom: 0.5rem; }
+        .prose h3 { font-size: 1.5rem; font-weight: 600; margin-top: 2rem; margin-bottom: 1rem; color: #27272a; }
+        .prose p { margin-bottom: 1.25rem; line-height: 1.75; color: #3f3f46; }
+        .prose ul, .prose ol { margin-bottom: 1.25rem; padding-left: 1.5rem; }
+        .prose li { margin-bottom: 0.5rem; }
+        .prose strong { color: #111827; font-weight: 600; }
+        
+        .nav-link-active {
+            color: var(--sg-accent-override);
+            background-color: var(--sg-accent-soft-override);
+        }
+    </style>
+<style id="sitegen-md-styles">
+:root {
+  --sg-bg: var(--sg-bg-override, #F8FAFC);
+  --sg-surface: var(--sg-surface-override, #FFFFFF);
+  --sg-surface-alt: var(--sg-surface-alt-override, rgba(15,23,42,0.03));
+  --sg-text: var(--sg-text-override, #111827);
+  --sg-muted: var(--sg-muted-override, #334155);
+  --sg-soft: var(--sg-soft-override, #64748B);
+  --sg-border: var(--sg-border-override, rgba(15,23,42,0.10));
+  --sg-accent: var(--sg-accent-override, #1D4ED8);
+  --sg-accent-soft: var(--sg-accent-soft-override, rgba(29,78,216,0.09));
+  --sg-radius: 14px;
+  --sg-radius-sm: 8px;
+  --sg-border-w: 1px;
+  --sg-shadow: 0 1px 2px rgba(15,23,42,0.04);
+}
+
+html { scroll-padding-top: 5.5rem; overflow-x: hidden; scroll-behavior: smooth; }
+body { overflow-x: hidden; }
+header nav a { white-space: nowrap; }
+
+/* Reading progress bar */
+#sg-progress-track { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; pointer-events: none; background: transparent; }
+#sg-progress-bar { height: 100%; width: 0%; background: var(--sg-accent); transition: width 120ms linear; }
+
+/* Hero intro verbatim prose */
+.md-hero-intro { color: var(--sg-muted); font-size: 1.0625rem; line-height: 1.75; }
+.md-hero-intro p + p { margin-top: 0.9rem; }
+.md-hero-intro blockquote { margin: 1.25rem 0; padding: 1.05rem 1.25rem; border: var(--sg-border-w) solid var(--sg-border); border-radius: var(--sg-radius-sm); background: var(--sg-surface-alt); font-style: italic; color: var(--sg-text); }
+.md-hero-intro strong { color: var(--sg-text); font-weight: 600; }
+.md-hero-intro a { color: var(--sg-accent); text-decoration: underline; text-underline-offset: 3px; }
+.md-hero-intro ul, .md-hero-intro ol { margin: 0.9rem 0; padding-left: 1.35rem; }
+.md-hero-intro ul { list-style: disc; }
+.md-hero-intro ol { list-style: decimal; }
+
+/* Root wrapper */
+.md-verbatim-root { display: flex; flex-direction: column; gap: 2.5rem; }
+
+/* Varied section rhythm */
+.md-section { color: var(--sg-muted); position: relative; }
+.md-section.layout-card {
+  background: var(--sg-surface);
+  border: var(--sg-border-w) solid var(--sg-border);
+  border-radius: var(--sg-radius);
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  box-shadow: var(--sg-shadow);
+}
+.md-section.layout-band {
+  background: var(--sg-surface-alt);
+  border-top: var(--sg-border-w) solid var(--sg-border);
+  border-bottom: var(--sg-border-w) solid var(--sg-border);
+  border-radius: var(--sg-radius);
+  padding: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 3vw, 2.5rem);
+}
+.md-section.layout-split {
+  padding: clamp(1.5rem, 3.5vw, 2.75rem) 0;
+  border-top: 1px solid var(--sg-border);
+}
+.md-section.layout-spotlight {
+  background: var(--sg-surface);
+  border: var(--sg-border-w) solid var(--sg-border);
+  border-radius: var(--sg-radius);
+  padding: clamp(2rem, 5vw, 3.5rem) clamp(1.5rem, 4vw, 3rem);
+  text-align: center;
+  box-shadow: var(--sg-shadow);
+}
+
+.sg-section-inner { display: flex; flex-direction: column; gap: 1.5rem; }
+@media (min-width: 1024px) {
+  .md-section.layout-split .sg-section-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+  .md-section.layout-split .sg-section-head {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+
+.sg-section-head { display: flex; flex-direction: column; gap: 0.45rem; }
+.sg-section-num {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--sg-accent);
+  font-variant-numeric: tabular-nums;
+}
+.md-section.layout-spotlight .sg-section-head { align-items: center; }
+.sg-section-head h2 {
+  color: var(--sg-text);
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.sg-section-content { min-width: 0; }
+.sg-section-content > p { font-size: 1rem; line-height: 1.75; margin: 0.85rem 0; }
+.sg-section-content > p:first-child { margin-top: 0; }
+.sg-section-content > p:last-child { margin-bottom: 0; }
+.sg-section-content h3 { color: var(--sg-text); font-size: 1.18rem; font-weight: 600; margin: 1.5rem 0 0.6rem 0; }
+.sg-section-content h4 { color: var(--sg-text); font-size: 1.05rem; font-weight: 600; margin: 1.25rem 0 0.45rem 0; }
+.sg-section-content strong { color: var(--sg-text); font-weight: 600; }
+.sg-section-content a { color: var(--sg-accent); text-decoration: underline; text-underline-offset: 3px; word-break: break-word; }
+.sg-section-content > ul, .sg-section-content > ol { margin: 0.9rem 0; padding-left: 1.45rem; }
+.sg-section-content > ul { list-style: disc; }
+.sg-section-content > ol { list-style: decimal; }
+.sg-section-content li { line-height: 1.7; }
+.sg-section-content li + li { margin-top: 0.4rem; }
+.sg-section-content code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; font-size: 0.875em; padding: 0.14em 0.4em; border-radius: 5px; background: var(--sg-surface-alt); color: var(--sg-text); }
+.sg-section-content pre { margin: 1.25rem 0; padding: 1.15rem 1.25rem; border-radius: var(--sg-radius-sm); background: #0B0E14; color: #E2E8F0; overflow-x: auto; border: var(--sg-border-w) solid var(--sg-border); text-align: left; }
+.sg-section-content pre code { background: transparent; padding: 0; color: inherit; font-size: 0.875rem; line-height: 1.65; }
+.sg-section-content hr { border: 0; border-top: 1px solid var(--sg-border); margin: 1.75rem 0; }
+
+/* Quotes */
+.sg-quote, .sg-section-content blockquote {
+  margin: 1.35rem 0;
+  padding: 1.35rem 1.6rem;
+  background: var(--sg-surface-alt);
+  border: var(--sg-border-w) solid var(--sg-border);
+  border-radius: var(--sg-radius-sm);
+  font-size: 1.125rem;
+  line-height: 1.65;
+  font-style: italic;
+  color: var(--sg-text);
+}
+.md-section.layout-spotlight .sg-quote,
+.md-section.layout-spotlight blockquote {
+  background: transparent;
+  border: 0;
+  font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+  max-width: 44rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* 1. KPI / Metrics Grid */
+.sg-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+.sg-metric-card {
+  background: var(--sg-surface);
+  border: var(--sg-border-w) solid var(--sg-border);
+  border-radius: var(--sg-radius-sm);
+  padding: 1.25rem 1.35rem;
+  box-shadow: var(--sg-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.sg-metric-value {
+  font-size: clamp(1.6rem, 3vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--sg-accent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.sg-metric-label { font-size: 0.92rem; line-height: 1.45; color: var(--sg-muted); }
+.sg-metric-full { font-size: 0.98rem; line-height: 1.55; color: var(--sg-text); font-weight: 500; }
+
+/* 2. Cards Grid */
+.sg-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+@media (min-width: 768px) {
+  .sg-cards-grid.sg-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.sg-card {
+  background: var(--sg-surface);
+  border: var(--sg-border-w) solid var(--sg-border);
+  border-radius: var(--sg-radius-sm);
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  box-shadow: var(--sg-shadow);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease;
+}
+.sg-card:hover { transform: translateY(-2px); border-color: var(--sg-accent); }
+.sg-card-index {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--sg-accent);
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.sg-card-title { margin: 0 !important; font-size: 1.05rem !important; font-weight: 650; color: var(--sg-text); line-height: 1.35; }
+.sg-card-body { font-size: 0.94rem; line-height: 1.65; color: var(--sg-muted); }
+.sg-card-body p { margin: 0.4rem 0 0 0; }
+.sg-card-body ul { margin: 0.5rem 0 0 0; padding-left: 1.2rem; list-style: disc; }
+
+/* 3. Interactive Carousel / Slides */
+.sg-carousel { margin: 1.25rem 0; display: flex; flex-direction: column; gap: 0.85rem; }
+.sg-carousel-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.sg-carousel-counter { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.78rem; color: var(--sg-soft); font-variant-numeric: tabular-nums; }
+.sg-carousel-controls { display: flex; align-items: center; gap: 0.4rem; }
+.sg-btn-ghost {
+  height: 32px;
+  padding: 0 0.75rem;
+  border-radius: var(--sg-radius-sm);
+  border: var(--sg-border-w) solid var(--sg-border);
+  background: var(--sg-surface);
+  color: var(--sg-text);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+.sg-btn-ghost:hover { border-color: var(--sg-accent); background: var(--sg-accent-soft); }
+.sg-carousel-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sg-radius-sm);
+  border: var(--sg-border-w) solid var(--sg-border);
+  background: var(--sg-surface);
+  color: var(--sg-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+.sg-carousel-btn:hover { border-color: var(--sg-accent); background: var(--sg-accent-soft); color: var(--sg-accent); }
+.sg-carousel-track {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding-bottom: 0.35rem;
+  scrollbar-width: thin;
+}
+.sg-slide {
+  flex: 0 0 88%;
+  scroll-snap-align: start;
+  background: var(--sg-surface);
+  border: var(--sg-border-w) solid var(--sg-border);
+  border-radius: var(--sg-radius);
+  padding: clamp(1.35rem, 3vw, 2rem);
+  box-shadow: var(--sg-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+@media (min-width: 768px) {
+  .sg-slide { flex: 0 0 68%; }
+}
+.sg-carousel.is-expanded .sg-carousel-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  overflow-x: visible;
+}
+.sg-carousel.is-expanded .sg-slide { flex: unset; }
+.sg-carousel.is-expanded .sg-carousel-dots,
+.sg-carousel.is-expanded .sg-prev,
+.sg-carousel.is-expanded .sg-next { display: none; }
+.sg-slide-index {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--sg-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.sg-slide-title { margin: 0 !important; font-size: 1.2rem !important; font-weight: 700; color: var(--sg-text); line-height: 1.3; }
+.sg-slide-body { font-size: 0.98rem; line-height: 1.7; color: var(--sg-muted); }
+.sg-carousel-dots { display: flex; align-items: center; gap: 0.45rem; }
+.sg-dot { width: 8px; height: 8px; border-radius: 9999px; border: 0; background: var(--sg-border); cursor: pointer; padding: 0; transition: width 180ms ease, background 180ms ease; }
+.sg-dot.is-active { width: 24px; background: var(--sg-accent); }
+
+/* 4. Interactive Tabs */
+.sg-tabs { margin: 1.25rem 0; display: flex; flex-direction: column; gap: 1rem; }
+.sg-tablist {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding: 0.35rem;
+  background: var(--sg-surface);
+  border: var(--sg-border-w) solid var(--sg-border);
+  border-radius: var(--sg-radius-sm);
+  scrollbar-width: thin;
+}
+.sg-tab {
+  padding: 0.55rem 0.95rem;
+  border-radius: calc(var(--sg-radius-sm) - 2px);
+  border: 0;
+  background: transparent;
+  color: var(--sg-soft);
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 150ms ease, background 150ms ease;
+}
+.sg-tab:hover { color: var(--sg-text); }
+.sg-tab.is-active { background: var(--sg-accent-soft); color: var(--sg-accent); font-weight: 600; }
+.sg-tabpanel {
+  display: none;
+  background: var(--sg-surface);
+  border: var(--sg-border-w) solid var(--sg-border);
+  border-radius: var(--sg-radius-sm);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  box-shadow: var(--sg-shadow);
+}
+.sg-tabpanel.is-active { display: block; animation: sgFadeIn 180ms ease; }
+.sg-tabpanel-heading { margin: 0 0 0.75rem 0 !important; font-size: 1.2rem !important; font-weight: 700; color: var(--sg-text); }
+.sg-tabpanel p { margin: 0.65rem 0; line-height: 1.72; }
+.sg-tabpanel ul, .sg-tabpanel ol { margin: 0.75rem 0; padding-left: 1.4rem; }
+.sg-tabpanel ul { list-style: disc; }
+.sg-tabpanel ol { list-style: decimal; }
+
+@keyframes sgFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 5. Native FAQ Accordion */
+.sg-accordion { display: flex; flex-direction: column; gap: 0.65rem; margin: 0.75rem 0; }
+.sg-acc-item {
+  background: var(--sg-surface);
+  border: var(--sg-border-w) solid var(--sg-border);
+  border-radius: var(--sg-radius-sm);
+  overflow: hidden;
+  transition: border-color 150ms ease;
+}
+.sg-acc-item[open] { border-color: var(--sg-accent); }
+.sg-acc-trigger {
+  list-style: none;
+  cursor: pointer;
+  padding: 1rem 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--sg-text);
+  font-weight: 600;
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+.sg-acc-trigger::-webkit-details-marker { display: none; }
+.sg-acc-icon { color: var(--sg-soft); flex-shrink: 0; transition: transform 180ms ease, color 180ms ease; display: inline-flex; }
+.sg-acc-item[open] .sg-acc-icon { transform: rotate(180deg); color: var(--sg-accent); }
+.sg-acc-body { padding: 0 1.2rem 1.15rem 1.2rem; color: var(--sg-muted); font-size: 0.95rem; line-height: 1.7; border-top: 1px solid var(--sg-border); padding-top: 0.9rem; }
+.sg-acc-body p:first-child { margin-top: 0; }
+.sg-acc-body p:last-child { margin-bottom: 0; }
+
+/* 6. Filterable Responsive Tables */
+.sg-table-container { margin: 1.25rem 0; display: flex; flex-direction: column; gap: 0.65rem; }
+.sg-table-filter-bar { display: flex; justify-content: flex-end; }
+.sg-table-search {
+  width: 100%;
+  max-width: 260px;
+  height: 36px;
+  padding: 0 0.85rem;
+  border-radius: var(--sg-radius-sm);
+  border: var(--sg-border-w) solid var(--sg-border);
+  background: var(--sg-surface);
+  color: var(--sg-text);
+  font-size: 0.85rem;
+}
+.sg-table-search:focus { outline: none; border-color: var(--sg-accent); }
+.md-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: var(--sg-border-w) solid var(--sg-border);
+  border-radius: var(--sg-radius-sm);
+  background: var(--sg-surface);
+}
+.md-table-wrap table { width: 100%; border-collapse: collapse; min-width: 460px; font-size: 0.9375rem; }
+.md-table-wrap th { text-align: left; font-weight: 600; color: var(--sg-text); background: var(--sg-surface-alt); padding: 0.85rem 1rem; border-bottom: var(--sg-border-w) solid var(--sg-border); white-space: nowrap; }
+.md-table-wrap td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--sg-border); vertical-align: top; color: var(--sg-muted); font-variant-numeric: tabular-nums; }
+.md-table-wrap tr:last-child td { border-bottom: 0; }
+.md-table-wrap tbody tr:hover td { background: var(--sg-surface-alt); }
+.md-omitted-img-alt { display: inline-block; font-size: 0.875rem; font-style: italic; color: var(--sg-soft); }
+
+@media (max-width: 640px) {
+  .md-section.layout-card,
+  .md-section.layout-band,
+  .md-section.layout-spotlight { padding: 1.25rem; }
+  .md-table-wrap table { min-width: 360px; font-size: 0.875rem; }
+  .md-table-wrap th, .md-table-wrap td { padding: 0.65rem 0.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg-card, .sg-tabpanel, .sg-dot, .sg-acc-icon, #sg-progress-bar { transition: none; animation: none; }
+}</style></head>
+<body class="antialiased text-slate-900"><div id="sg-progress-track"><div id="sg-progress-bar"></div></div>
+
+    <header class="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-md border-b border-zinc-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 min-w-0">
+            <div class="flex items-center gap-2 shrink-0 truncate">
+                <div class="w-8 h-8 bg-blue-600 rounded flex items-center justify-center text-white font-bold text-xs shrink-0">
+                    SP
+                </div>
+                <span class="font-display font-bold text-lg tracking-tight truncate max-w-[150px] sm:max-w-none">Reparación Web</span>
+            </div>
+
+            <!-- Escritorio -->
+            <nav class="hidden lg:flex items-center gap-6 shrink-0">
+                <a href="#1-errores-mas-comunes-1" class="text-sm font-medium text-zinc-600 hover:text-blue-600 transition-colors whitespace-nowrap">1. Errores</a>
+                <a href="#2-protocolo-rapido-de-2" class="text-sm font-medium text-zinc-600 hover:text-blue-600 transition-colors whitespace-nowrap">2. Protocolo</a>
+                <a href="#3-fallos-tecnicos-frecuentes-3" class="text-sm font-medium text-zinc-600 hover:text-blue-600 transition-colors whitespace-nowrap">3. Fallos</a>
+                <a href="#4-cuando-contratar-ayuda-4" class="text-sm font-medium text-zinc-600 hover:text-blue-600 transition-colors whitespace-nowrap">4. ¿Cuándo?</a>
+                <a href="#mantenimiento-y-prevencion-de-6" class="ml-4 px-4 py-2 bg-zinc-900 text-white text-sm font-semibold rounded-full hover:bg-zinc-800 transition-all whitespace-nowrap">Prevención</a>
+            </nav>
+
+            <!-- Botón Móvil -->
+            <button id="menu-toggle" class="lg:hidden inline-flex items-center justify-center p-2 rounded-lg text-zinc-600 hover:bg-zinc-100 shrink-0" aria-expanded="false">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </div>
+
+        <!-- Menú Móvil -->
+        <div id="mobile-menu" class="hidden lg:hidden w-full border-t border-zinc-100 bg-white px-4 py-6 overflow-y-auto max-h-[calc(100vh-4rem)]">
+            <nav class="flex flex-col gap-4">
+                <a href="#1-errores-mas-comunes-1" class="text-base font-medium p-2 rounded-md hover:bg-zinc-50">1. Errores más comunes</a>
+                <a href="#2-protocolo-rapido-de-2" class="text-base font-medium p-2 rounded-md hover:bg-zinc-50">2. Protocolo diagnóstico</a>
+                <a href="#3-fallos-tecnicos-frecuentes-3" class="text-base font-medium p-2 rounded-md hover:bg-zinc-50">3. Fallos técnicos</a>
+                <a href="#4-cuando-contratar-ayuda-4" class="text-base font-medium p-2 rounded-md hover:bg-zinc-50">4. ¿Cuándo pedir ayuda?</a>
+                <a href="#resumen-que-tener-a-5" class="text-base font-medium p-2 rounded-md hover:bg-zinc-50">Resumen: Ayuda</a>
+                <a href="#mantenimiento-y-prevencion-de-6" class="text-base font-medium p-2 rounded-md hover:bg-zinc-50">Mantenimiento</a>
+                <a href="#gestion-y-administracion-de-7" class="text-base font-medium p-2 rounded-md hover:bg-zinc-50">Gestión web</a>
+                <a href="#conceptos-basicos-de-internet-8" class="text-base font-medium p-2 rounded-md hover:bg-zinc-50">Conceptos básicos</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="relative overflow-hidden border-b border-zinc-200 hero-pattern">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7">
+                    <span class="inline-block px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold tracking-wider uppercase rounded mb-6">Guía de Resolución</span>
+                    <h1 class="text-5xl lg:text-7xl font-extrabold text-zinc-900 mb-6 leading-[1.1]">
+                        Solución de problemas y reparación
+                    </h1>
+                    <div class="prose prose-lg text-zinc-600 mb-8 max-w-2xl">
+                        <div class="md-hero-intro"><p>Incluso con un buen mantenimiento preventivo, en algún momento una página web puede fallar, mostrar un error inesperado o dejar de cargar. Lo más importante en esas situaciones es <strong>mantener la calma y seguir un orden lógico</strong> para identificar el origen del problema sin empeorarlo.</p><hr></div>
+                    </div>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#1-errores-mas-comunes-1" class="px-8 py-4 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">
+                            Empezar diagnóstico
+                        </a>
+                        <a href="#4-cuando-contratar-ayuda-4" class="px-8 py-4 bg-white border border-zinc-200 text-zinc-700 font-bold rounded-xl hover:bg-zinc-50 transition-all">
+                            Asistencia profesional
+                        </a>
+                    </div>
+                </div>
+                <div class="lg:col-span-5 relative">
+                    <div class="bg-white rounded-2xl shadow-2xl border border-zinc-200 p-8 relative z-10">
+                        <h3 class="text-zinc-900 font-bold mb-6 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
+                            Índice de Secciones
+                        </h3>
+                        <ul class="space-y-4">
+                            <li><a href="#1-errores-mas-comunes-1" class="group flex items-center text-zinc-500 hover:text-blue-600 transition-colors"><span class="w-6 text-xs font-mono text-zinc-300 group-hover:text-blue-300">01</span> <span class="text-sm font-medium">Errores más comunes</span></a></li>
+                            <li><a href="#2-protocolo-rapido-de-2" class="group flex items-center text-zinc-500 hover:text-blue-600 transition-colors"><span class="w-6 text-xs font-mono text-zinc-300 group-hover:text-blue-300">02</span> <span class="text-sm font-medium">Protocolo de diagnóstico</span></a></li>
+                            <li><a href="#3-fallos-tecnicos-frecuentes-3" class="group flex items-center text-zinc-500 hover:text-blue-600 transition-colors"><span class="w-6 text-xs font-mono text-zinc-300 group-hover:text-blue-300">03</span> <span class="text-sm font-medium">Fallos técnicos frecuentes</span></a></li>
+                            <li><a href="#4-cuando-contratar-ayuda-4" class="group flex items-center text-zinc-500 hover:text-blue-600 transition-colors"><span class="w-6 text-xs font-mono text-zinc-300 group-hover:text-blue-300">04</span> <span class="text-sm font-medium">¿Cuándo contratar ayuda?</span></a></li>
+                            <li><a href="#mantenimiento-y-prevencion-de-6" class="group flex items-center text-zinc-500 hover:text-blue-600 transition-colors"><span class="w-6 text-xs font-mono text-zinc-300 group-hover:text-blue-300">05</span> <span class="text-sm font-medium">Mantenimiento y prevención</span></a></li>
+                        </ul>
+                        <div class="mt-8 pt-6 border-t border-zinc-100 flex items-center justify-between">
+                            <span class="text-xs font-semibold text-zinc-400 uppercase tracking-widest">Guía Técnica</span>
+                            <div class="flex -space-x-2">
+                                <div class="w-6 h-6 rounded-full bg-blue-100 border-2 border-white"></div>
+                                <div class="w-6 h-6 rounded-full bg-zinc-100 border-2 border-white"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Decoración Abstracta -->
+                    <div class="absolute -top-10 -right-10 w-64 h-64 bg-blue-50 rounded-full blur-3xl -z-0 opacity-50"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-24 prose prose-zinc lg:prose-xl">
+        <div class="md-verbatim-root">
+<section id="1-errores-mas-comunes-1" class="md-section layout-split scroll-mt-24">
+<div class="sg-section-inner">
+<div class="sg-section-head">
+  <span class="sg-section-num">01</span>
+  <h2 id="1-errores-mas-comunes-1-heading">1. Errores más comunes y qué significan</h2>
+</div>
+<div class="sg-section-content">
+
+<p>Cuando algo falla, el servidor suele mostrar un código numérico o un mensaje específico. Conocer los más habituales te ahorrará mucho tiempo:</p>
+<div class="sg-cards-grid"><article class="sg-card"><div class="sg-card-index">01</div><h3 class="sg-card-title">Error 404 (No encontrado):</h3><div class="sg-card-body">La página que buscas no existe, se ha borrado o ha cambiado de dirección (URL). Se soluciona corrigiendo el enlace o creando una redirección.</div></article><article class="sg-card"><div class="sg-card-index">02</div><h3 class="sg-card-title">Error 500 (Error interno del servidor):</h3><div class="sg-card-body">Un fallo genérico que indica que algo se ha roto en el código o en el servidor. Suele deberse a un plugin defectuoso, un tema incompatible, un archivo corrupto o falta de memoria PHP.</div></article><article class="sg-card"><div class="sg-card-index">03</div><h3 class="sg-card-title">Error 503 (Servicio no disponible):</h3><div class="sg-card-body">El servidor está temporalmente saturado o en mantenimiento. Suele resolverse esperando unos minutos o revisando si el hosting está caído.</div></article><article class="sg-card"><div class="sg-card-index">04</div><h3 class="sg-card-title">Pantalla blanca de la muerte (WSOD):</h3><div class="sg-card-body">La web carga completamente en blanco sin ningún mensaje. Normalmente es un conflicto entre plugins/temas o un error crítico de PHP tras una actualización.</div></article><article class="sg-card"><div class="sg-card-index">05</div><h3 class="sg-card-title">Error al establecer conexión con la base de datos:</h3><div class="sg-card-body">El CMS no puede leer los textos ni la configuración porque el servicio de base de datos se ha detenido o las credenciales de conexión han cambiado.</div></article><article class="sg-card"><div class="sg-card-index">06</div><h3 class="sg-card-title">Aviso de sitio no seguro (SSL):</h3><div class="sg-card-body">El certificado HTTPS ha caducado o hay elementos internos cargando por <code>http://</code> (<em>contenido mixto</em>).</div></article></div>
+<hr>
+
+</div>
+</div>
+</section>
+
+<section id="2-protocolo-rapido-de-2" class="md-section layout-band scroll-mt-24">
+<div class="sg-section-inner">
+<div class="sg-section-head">
+  <span class="sg-section-num">02</span>
+  <h2 id="2-protocolo-rapido-de-2-heading">2. Protocolo rápido de diagnóstico y recuperación</h2>
+</div>
+<div class="sg-section-content">
+
+<p>Antes de tocar archivos complejos, sigue estos pasos de menor a mayor impacto:</p>
+<div class="sg-carousel" data-sg-carousel="car-2-1"><div class="sg-carousel-bar"><div class="sg-carousel-counter">1 / 5</div><div class="sg-carousel-controls"><button type="button" class="sg-btn-ghost sg-carousel-toggle-all" aria-pressed="false">Ver todo</button><button type="button" class="sg-carousel-btn sg-prev" aria-label="Slide anterior"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button><button type="button" class="sg-carousel-btn sg-next" aria-label="Siguiente slide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></button></div></div><div class="sg-carousel-track"><article class="sg-slide" data-slide-index="0"><div class="sg-slide-index">Paso 01</div><h3 class="sg-slide-title">Comprueba si el problema es solo tuyo:</h3><div class="sg-slide-body">Abre la web en una ventana de incógnito, desde el móvil con datos móviles o usa herramientas como <em>Down for Everyone or Just Me</em>. A veces solo es un problema de tu conexión o de la caché de tu navegador.</div></article><article class="sg-slide" data-slide-index="1"><div class="sg-slide-index">Paso 02</div><h3 class="sg-slide-title">Revisa el estado de tu hosting:</h3><div class="sg-slide-body">Entra en el panel de tu proveedor de alojamiento para comprobar si hay incidencias técnicas, falta de espacio en disco o un aviso de renovación pendiente.</div></article><article class="sg-slide" data-slide-index="2"><div class="sg-slide-index">Paso 03</div><h3 class="sg-slide-title">Desactiva los plugins temporalmente:</h3><div class="sg-slide-body">Si la web se cayó justo después de actualizar o instalar algo, desactivar los plugins (desde el panel o renombrando la carpeta <code>plugins</code> por FTP/administrador de archivos) suele devolver el acceso al instante. Luego ve activándolos uno a uno para encontrar al culpable.</div></article><article class="sg-slide" data-slide-index="3"><div class="sg-slide-index">Paso 04</div><h3 class="sg-slide-title">Cambia al tema por defecto:</h3><div class="sg-slide-body">Si el problema persiste, activa temporalmente un tema básico oficial para descartar que la culpa sea de la plantilla visual.</div></article><article class="sg-slide" data-slide-index="4"><div class="sg-slide-index">Paso 05</div><h3 class="sg-slide-title">Restaura una copia de seguridad:</h3><div class="sg-slide-body">Si no encuentras el error rápidamente y necesitas que la web vuelva a estar online cuanto antes, restaura la última copia de seguridad funcional que tengas guardada.</div></article></div><div class="sg-carousel-dots"><button type="button" class="sg-dot is-active" aria-label="Ir al slide 1" data-dot-index="0"></button><button type="button" class="sg-dot" aria-label="Ir al slide 2" data-dot-index="1"></button><button type="button" class="sg-dot" aria-label="Ir al slide 3" data-dot-index="2"></button><button type="button" class="sg-dot" aria-label="Ir al slide 4" data-dot-index="3"></button><button type="button" class="sg-dot" aria-label="Ir al slide 5" data-dot-index="4"></button></div></div>
+<hr>
+
+</div>
+</div>
+</section>
+
+<section id="3-fallos-tecnicos-frecuentes-3" class="md-section layout-card scroll-mt-24">
+<div class="sg-section-inner">
+<div class="sg-section-head">
+  <span class="sg-section-num">03</span>
+  <h2 id="3-fallos-tecnicos-frecuentes-3-heading">3. Fallos técnicos frecuentes (sin caída total)</h2>
+</div>
+<div class="sg-section-content">
+
+<p>No todos los problemas tiran la web abajo. Otros fallos habituales que conviene saber detectar son:</p>
+<div class="sg-cards-grid sg-cols-2"><article class="sg-card"><div class="sg-card-index">01</div><h3 class="sg-card-title">Los formularios no envían correos:</h3><div class="sg-card-body">Suelen caer en la carpeta de <em>spam</em> o el servidor bloquea el envío básico de PHP. La solución suele ser configurar un envío autenticado mediante <strong>SMTP</strong>.</div></article><article class="sg-card"><div class="sg-card-index">02</div><h3 class="sg-card-title">El diseño se ve "roto" o descolocado:</h3><div class="sg-card-body">Generalmente es un conflicto de caché. Vacía la caché del plugin de rendimiento, del servidor y del navegador.</div></article><article class="sg-card"><div class="sg-card-index">03</div><h3 class="sg-card-title">Lentitud repentina:</h3><div class="sg-card-body">Puede deberse a una imagen recién subida demasiado pesada, un plugin mal optimizado o un pico de tráfico/ataque de <em>bots</em>.</div></article><article class="sg-card"><div class="sg-card-index">04</div><h3 class="sg-card-title">Enlaces internos o imágenes rotas:</h3><div class="sg-card-body">Ocurre a menudo tras cambiar el nombre de una página o migrar la web de dominio.</div></article></div>
+<hr>
+
+</div>
+</div>
+</section>
+
+<section id="4-cuando-contratar-ayuda-4" class="md-section layout-band scroll-mt-24">
+<div class="sg-section-inner">
+<div class="sg-section-head">
+  <span class="sg-section-num">04</span>
+  <h2 id="4-cuando-contratar-ayuda-4-heading">4. ¿Cuándo contratar ayuda profesional?</h2>
+</div>
+<div class="sg-section-content">
+
+<p>Hay averías que puedes resolver tú mismo en diez minutos y otras en las que intentar arreglarlas sin experiencia puede causar pérdidas de datos o agravar el daño. <strong>Conviene acudir a un especialista cuando:</strong></p>
+<div class="sg-carousel" data-sg-carousel="car-4-2"><div class="sg-carousel-bar"><div class="sg-carousel-counter">1 / 5</div><div class="sg-carousel-controls"><button type="button" class="sg-btn-ghost sg-carousel-toggle-all" aria-pressed="false">Ver todo</button><button type="button" class="sg-carousel-btn sg-prev" aria-label="Slide anterior"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button><button type="button" class="sg-carousel-btn sg-next" aria-label="Siguiente slide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></button></div></div><div class="sg-carousel-track"><article class="sg-slide" data-slide-index="0"><div class="sg-slide-index">01</div><h3 class="sg-slide-title">La web ha sido hackeada o infectada con <em>malware</em>:</h3><div class="sg-slide-body">Aparecen redirecciones extrañas a otras webs, texto en otros idiomas, avisos rojos de Google (<em>"Sitio engañoso"</em>) o usuarios administradores que tú no creaste. Limpiar una infección a fondo requiere experiencia técnica.</div></article><article class="sg-slide" data-slide-index="1"><div class="sg-slide-index">02</div><h3 class="sg-slide-title">Tienes una tienda online caída o con fallos en el pago:</h3><div class="sg-slide-body">Cada hora que un <em>e-commerce</em> no puede cobrar es dinero perdido. Además, manipular pedidos o bases de datos de clientes conlleva riesgo legal y económico.</div></article><article class="sg-slide" data-slide-index="2"><div class="sg-slide-index">03</div><h3 class="sg-slide-title">No tienes copias de seguridad recientes</h3><div class="sg-slide-body">y la web no arranca tras un error en la base de datos o en el servidor.</div></article><article class="sg-slide" data-slide-index="3"><div class="sg-slide-index">04</div><h3 class="sg-slide-title">El error persiste tras las pruebas básicas:</h3><div class="sg-slide-body">Si ya has probado a desactivar plugins, cambiar de tema y limpiar caché, y la web sigue caída, hace falta revisar los registros de errores (<em>logs</em> del servidor).</div></article><article class="sg-slide" data-slide-index="4"><div class="sg-slide-index">05</div><h3 class="sg-slide-title">Tu tiempo vale más que la reparación:</h3><div class="sg-slide-body">Si llevas más de dos horas atascado sin avanzar, delegar la reparación te ahorrará frustración y acelerará la vuelta a la normalidad.</div></article></div><div class="sg-carousel-dots"><button type="button" class="sg-dot is-active" aria-label="Ir al slide 1" data-dot-index="0"></button><button type="button" class="sg-dot" aria-label="Ir al slide 2" data-dot-index="1"></button><button type="button" class="sg-dot" aria-label="Ir al slide 3" data-dot-index="2"></button><button type="button" class="sg-dot" aria-label="Ir al slide 4" data-dot-index="3"></button><button type="button" class="sg-dot" aria-label="Ir al slide 5" data-dot-index="4"></button></div></div>
+<hr>
+
+</div>
+</div>
+</section>
+
+<section id="resumen-que-tener-a-5" class="md-section layout-card scroll-mt-24">
+<div class="sg-section-inner">
+<div class="sg-section-head">
+  <span class="sg-section-num">05</span>
+  <h2 id="resumen-que-tener-a-5-heading">Resumen: Qué tener a mano si pides ayuda</h2>
+</div>
+<div class="sg-section-content">
+
+<p>Si decides contactar con el soporte de tu hosting o un técnico profesional, agilizarás mucho la solución si le preparas:</p>
+<div class="sg-carousel" data-sg-carousel="car-5-3"><div class="sg-carousel-bar"><div class="sg-carousel-counter">1 / 4</div><div class="sg-carousel-controls"><button type="button" class="sg-btn-ghost sg-carousel-toggle-all" aria-pressed="false">Ver todo</button><button type="button" class="sg-carousel-btn sg-prev" aria-label="Slide anterior"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button><button type="button" class="sg-carousel-btn sg-next" aria-label="Siguiente slide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></button></div></div><div class="sg-carousel-track"><article class="sg-slide" data-slide-index="0"><div class="sg-slide-index">Paso 01</div><h3 class="sg-slide-title">La dirección exacta (URL)</h3><div class="sg-slide-body">donde ocurre el fallo.</div></article><article class="sg-slide" data-slide-index="1"><div class="sg-slide-index">Paso 02</div><h3 class="sg-slide-title">Qué estabas haciendo justo antes</h3><div class="sg-slide-body">de que se rompiera (ej. <em>"actualicé un plugin"</em>).</div></article><article class="sg-slide" data-slide-index="2"><div class="sg-slide-index">Paso 03</div><h3 class="sg-slide-title">Captura de pantalla</h3><div class="sg-slide-body">del mensaje de error exacto.</div></article><article class="sg-slide" data-slide-index="3"><div class="sg-slide-index">Paso 04</div><h3 class="sg-slide-title">Acceso temporal</h3><div class="sg-slide-body">al panel del CMS y/o al panel de hosting (con un usuario creado solo para esa intervención que luego borrarás).</div></article></div><div class="sg-carousel-dots"><button type="button" class="sg-dot is-active" aria-label="Ir al slide 1" data-dot-index="0"></button><button type="button" class="sg-dot" aria-label="Ir al slide 2" data-dot-index="1"></button><button type="button" class="sg-dot" aria-label="Ir al slide 3" data-dot-index="2"></button><button type="button" class="sg-dot" aria-label="Ir al slide 4" data-dot-index="3"></button></div></div>
+
+</div>
+</div>
+</section>
+
+<section id="mantenimiento-y-prevencion-de-6" class="md-section layout-band scroll-mt-24">
+<div class="sg-section-inner">
+<div class="sg-section-head">
+  <span class="sg-section-num">06</span>
+  <h2 id="mantenimiento-y-prevencion-de-6-heading">Mantenimiento y prevención de problemas</h2>
+</div>
+<div class="sg-section-content">
+
+<p>El mantenimiento web es la mejor forma de evitar sustos, caídas inesperadas o pérdidas de información. Al igual que un coche necesita revisiones periódicas para no dejarte tirado, una página web requiere pequeños cuidados constantes para funcionar siempre de forma rápida, segura y estable.</p>
+<hr>
+<div class="sg-tabs" data-sg-tabs="tabs-6"><div class="sg-tablist" role="tablist"><button type="button" class="sg-tab is-active" role="tab" aria-selected="true" data-tab-target="tabs-6-p-0">1. Seguridad preventiva</button><button type="button" class="sg-tab" role="tab" aria-selected="false" data-tab-target="tabs-6-p-1">2. Copias de seguridad verificadas</button><button type="button" class="sg-tab" role="tab" aria-selected="false" data-tab-target="tabs-6-p-2">3. Velocidad y rendimiento</button><button type="button" class="sg-tab" role="tab" aria-selected="false" data-tab-target="tabs-6-p-3">4. Actualizaciones controladas</button><button type="button" class="sg-tab" role="tab" aria-selected="false" data-tab-target="tabs-6-p-4">5. Control de renovaciones y vencimientos</button><button type="button" class="sg-tab" role="tab" aria-selected="false" data-tab-target="tabs-6-p-5">Calendario recomendado de mantenimiento</button></div><div class="sg-tabpanels"><div id="tabs-6-p-0" class="sg-tabpanel is-active" role="tabpanel"><h3 class="sg-tabpanel-heading">1. Seguridad preventiva</h3>
+<p>Prevenir un incidente es mucho más fácil y económico que limpiar una web infectada.</p>
+<ul>
+<li><strong>Monitorización de accesos:</strong> Revisa periódicamente el registro de actividad para detectar intentos fallidos de inicio de sesión o usuarios sospechosos.</li>
+<li><strong>Limpieza de permisos:</strong> Asegúrate de que solo tengan acceso de administrador las personas estrictamente necesarias.</li>
+<li><strong>Escaneos de <em>malware</em>:</strong> Configura un análisis automático (mediante plugins de seguridad o herramientas del hosting) que te avise al instante si algún archivo cambia sin tu permiso.</li>
+<li><strong>Certificado SSL vigente:</strong> Comprueba que el candado de seguridad (<code>https://</code>) sigue activo y que no haya avisos de contenido mixto (alguna imagen o enlace antiguo cargando por <code>http://</code>).</li>
+</ul>
+<hr>
+</div><div id="tabs-6-p-1" class="sg-tabpanel" role="tabpanel"><h3 class="sg-tabpanel-heading">2. Copias de seguridad verificadas</h3>
+<p>No basta con tener copias activadas; la prevención real consiste en asegurarte de que <strong>sirven para recuperar tu web</strong>.</p>
+<ul>
+<li><strong>Automatización externa:</strong> Programa copias automáticas (diarias o semanales según la actividad de tu web) y envíalas siempre fuera del servidor (Google Drive, Dropbox, Amazon S3, etc.).</li>
+<li><strong>Copia previa a cambios:</strong> Nunca hagas una actualización grande ni cambies de tema sin lanzar antes una copia manual.</li>
+<li><strong>Prueba de restauración:</strong> Cada pocos meses, verifica que los archivos no están corruptos y que puedes restaurar una copia en un entorno de pruebas (<em>staging</em>) o en tu ordenador.</li>
+</ul>
+<hr>
+</div><div id="tabs-6-p-2" class="sg-tabpanel" role="tabpanel"><h3 class="sg-tabpanel-heading">3. Velocidad y rendimiento</h3>
+<p>Una web lenta frustra a los visitantes y pierde posiciones en Google. Con el tiempo, es normal que las páginas acumulen "peso" innecesario.</p>
+<ul>
+<li><strong>Sistema de caché:</strong> Utiliza un plugin o sistema de caché (a nivel de servidor o CMS) para entregar las páginas ya preparadas a los usuarios y reducir el tiempo de carga.</li>
+<li><strong>Optimización de la base de datos:</strong> Borra periódicamente revisiones antiguas de artículos, comentarios en <em>spam</em>, borradores descartados y tablas residuales de plugins que ya no usas.</li>
+<li><strong>Control de imágenes y scripts:</strong> Comprueba que las imágenes nuevas se suben optimizadas (en formato <em>WebP</em> y al tamaño adecuado) y evita instalar demasiados plugins innecesarios que ralenticen la carga.</li>
+<li><strong>Revisión de velocidad:</strong> Pasa tu web por <em>PageSpeed Insights</em> o <em>GTmetrix</em> de vez en cuando para detectar si algún elemento nuevo la está frenando.</li>
+</ul>
+<hr>
+</div><div id="tabs-6-p-3" class="sg-tabpanel" role="tabpanel"><h3 class="sg-tabpanel-heading">4. Actualizaciones controladas</h3>
+<p>Mantener el software al día cierra brechas de seguridad y añade mejoras de rendimiento, pero actualizar "a ciegas" puede romper el diseño si hay incompatibilidades.</p>
+<ul>
+<li><strong>Qué actualizar:</strong> El núcleo del CMS, las plantillas o temas, los plugins o extensiones y la versión de <strong>PHP</strong> del servidor.</li>
+<li><strong>Protocolo seguro para actualizar:</strong><ol>
+<li>Haz una <strong>copia de seguridad</strong> previa.</li>
+<li>Actualiza en un <strong>entorno de pruebas</strong> si la web es crítica (como una tienda online).</li>
+<li>Actualiza primero los plugins, luego el tema y finalmente el núcleo (o sigue las indicaciones del CMS).</li>
+<li><strong>Revisa la web en vivo</strong> tras actualizar (menús, formularios, proceso de compra) para confirmar que todo se ve y funciona correctamente.</li>
+</ol>
+</li>
+<li><strong>Elimina lo inactivo:</strong> Borra temas y plugins que estén desactivados; aunque no se usen, pueden ser un foco de problemas.</li>
+</ul>
+<hr>
+</div><div id="tabs-6-p-4" class="sg-tabpanel" role="tabpanel"><h3 class="sg-tabpanel-heading">5. Control de renovaciones y vencimientos</h3>
+<p>Uno de los problemas más comunes (y más fáciles de evitar) es que una web deje de funcionar de repente por un olvido administrativo.</p>
+<ul>
+<li><strong>Dominio:</strong> Activa la renovación automática y asegúrate de que el correo de contacto del titular está actualizado para recibir avisos antes de que expire.</li>
+<li><strong>Hosting / Servidor:</strong> Comprueba la fecha de renovación anual o mensual y verifica que el método de pago (tarjeta o cuenta bancaria) no esté caducado.</li>
+<li><strong>Licencias de pago:</strong> Si usas temas, plugins <em>premium</em> o servicios de correo profesional, anota sus fechas de vencimiento para evitar perder el acceso a sus actualizaciones de seguridad y soporte.</li>
+<li><strong>Correo de alertas:</strong> Configura un correo que revises a diario para recibir notificaciones de tu registrador, hosting y sistema de seguridad.</li>
+</ul>
+<hr>
+</div><div id="tabs-6-p-5" class="sg-tabpanel" role="tabpanel"><h3 class="sg-tabpanel-heading">Calendario recomendado de mantenimiento</h3>
+<table>
+<thead>
+<tr>
+<th align="left">Frecuencia</th>
+<th align="left">Tareas clave</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Semanal</strong></td>
+<td align="left">Revisar y aplicar actualizaciones pendientes, comprobar que las copias automáticas se han generado y moderar formularios/comentarios.</td>
+</tr>
+<tr>
+<td align="left"><strong>Mensual</strong></td>
+<td align="left">Revisar velocidad de carga, comprobar enlaces rotos (errores 404), limpiar la base de datos y revisar informes de seguridad.</td>
+</tr>
+<tr>
+<td align="left"><strong>Trimestral</strong></td>
+<td align="left">Hacer una prueba real de restauración de copia de seguridad, revisar usuarios/permisos y eliminar plugins o imágenes en desuso.</td>
+</tr>
+<tr>
+<td align="left"><strong>Anual</strong></td>
+<td align="left">Verificar renovaciones de dominio, hosting, licencias <em>premium</em>, métodos de pago y revisar textos legales/fechas de copyright.</td>
+</tr>
+</tbody></table>
+</div></div></div>
+</div>
+</div>
+</section>
+
+<section id="gestion-y-administracion-de-7" class="md-section layout-band scroll-mt-24">
+<div class="sg-section-inner">
+<div class="sg-section-head">
+  <span class="sg-section-num">07</span>
+  <h2 id="gestion-y-administracion-de-7-heading">Gestión y administración de páginas web</h2>
+</div>
+<div class="sg-section-content">
+
+<p>Una vez que una página web está publicada y en funcionamiento, comienza la tarea más importante: <strong>mantenerla viva, actualizada y útil para los visitantes</strong>. Una buena administración diaria garantiza que el sitio cargue rápido, sea fácil de navegar y cumpla con sus objetivos.</p>
+<hr>
+<div class="sg-tabs" data-sg-tabs="tabs-7"><div class="sg-tablist" role="tablist"><button type="button" class="sg-tab is-active" role="tab" aria-selected="true" data-tab-target="tabs-7-p-0">1. Gestión de contenidos</button><button type="button" class="sg-tab" role="tab" aria-selected="false" data-tab-target="tabs-7-p-1">2. Optimización y gestión de imágenes</button><button type="button" class="sg-tab" role="tab" aria-selected="false" data-tab-target="tabs-7-p-2">3. Configuración y gestión de formularios</button><button type="button" class="sg-tab" role="tab" aria-selected="false" data-tab-target="tabs-7-p-3">4. Organización de páginas y menús</button><button type="button" class="sg-tab" role="tab" aria-selected="false" data-tab-target="tabs-7-p-4">5. Herramientas esenciales de administración</button><button type="button" class="sg-tab" role="tab" aria-selected="false" data-tab-target="tabs-7-p-5">Rutina básica de administración</button></div><div class="sg-tabpanels"><div id="tabs-7-p-0" class="sg-tabpanel is-active" role="tabpanel"><h3 class="sg-tabpanel-heading">1. Gestión de contenidos</h3>
+<p>El contenido es el corazón de tu web. No se trata solo de escribir, sino de <strong>organizar la información</strong> para que cualquier persona encuentre lo que busca en pocos segundos.</p>
+<ul>
+<li><strong>Páginas vs. Entradas (o Artículos):</strong><ul>
+<li><strong>Páginas:</strong> Son contenidos estáticos o permanentes que rara vez cambian (por ejemplo: <em>Inicio</em>, <em>Sobre nosotros</em>, <em>Servicios</em>, <em>Contacto</em>, <em>Aviso legal</em>).</li>
+<li><strong>Entradas:</strong> Son contenidos dinámicos ordenados por fecha, ideales para un blog, noticias o novedades. Se suelen organizar mediante <strong>categorías</strong> (temas amplios) y <strong>etiquetas</strong> (palabras clave específicas).</li>
+</ul>
+</li>
+<li><strong>Jerarquía visual:</strong> Utiliza encabezados ordenados (<code>H1</code> para el título principal, <code>H2</code> para secciones, <code>H3</code> para subsecciones), párrafos cortos y listas con viñetas para facilitar la lectura en pantalla.</li>
+<li><strong>Borradores y revisiones:</strong> Aprovecha los estados de publicación (<em>Borrador</em>, <em>Pendiente de revisión</em>, <em>Programada</em>, <em>Publicada</em>) para preparar contenidos con antelación antes de mostrarlos al público.</li>
+</ul>
+<hr>
+</div><div id="tabs-7-p-1" class="sg-tabpanel" role="tabpanel"><h3 class="sg-tabpanel-heading">2. Optimización y gestión de imágenes</h3>
+<p>Las imágenes hacen que una web sea atractiva, pero también suelen ser <strong>la causa principal de que una página cargue lenta</strong>. Antes de subir una foto a tu gestor de contenidos, conviene aplicar tres reglas básicas:</p>
+<ol>
+<li><strong>Redimensiona al tamaño necesario:</strong> No subas una foto de <code>4000 x 3000 px</code> sacada directamente de una cámara o móvil si solo se va a mostrar a <code>800 px</code> de ancho.</li>
+<li><strong>Comprime y elige el formato adecuado:</strong><ul>
+<li><strong>WebP:</strong> El formato moderno recomendado (ofrece gran calidad con un peso muy reducido).</li>
+<li><strong>JPG:</strong> Ideal para fotografías con muchos colores.</li>
+<li><strong>PNG:</strong> Úsalo solo si necesitas fondo transparente (como logotipos o iconos).</li>
+</ul>
+</li>
+<li><strong>Nombra los archivos y añade texto alternativo (<em>Alt</em>):</strong><ul>
+<li>Usa nombres descriptivos antes de subir la imagen (ejemplo: <code>zapatillas-running-rojas.webp</code> en lugar de <code>IMG_8492.jpg</code>).</li>
+<li>Rellena siempre el <strong>texto alternativo (Alt)</strong> describiendo brevemente qué muestra la imagen; ayuda tanto a personas con discapacidad visual (lectores de pantalla) como al posicionamiento en Google.</li>
+</ul>
+</li>
+</ol>
+<hr>
+</div><div id="tabs-7-p-2" class="sg-tabpanel" role="tabpanel"><h3 class="sg-tabpanel-heading">3. Configuración y gestión de formularios</h3>
+<p>Los formularios (de contacto, suscripción a boletines, presupuestos o reservas) son el principal puente de comunicación entre tu web y tus usuarios.</p>
+<ul>
+<li><strong>Pide solo lo imprescindible:</strong> Cuantos menos campos tenga un formulario, más personas lo rellenarán. Para un contacto básico suele bastar con <em>Nombre</em>, <em>Correo electrónico</em> y <em>Mensaje</em>.</li>
+<li><strong>Protección contra <em>spam</em>:</strong> Instala sistemas como <em>reCAPTCHA</em>, <em>Cloudflare Turnstile</em> o campos invisibles (<em>honeypot</em>) para evitar que los robots llenen tu bandeja de entrada de correo basura.</li>
+<li><strong>Cumplimiento legal:</strong> Añade siempre una casilla obligatoria de aceptación de la <strong>Política de privacidad</strong> (no debe estar premarcada) si recoges datos personales.</li>
+<li><strong>Pruebas de envío:</strong> Haz envíos de prueba periódicamente para asegurarte de que las notificaciones llegan correctamente a tu correo y no caen en la carpeta de <em>spam</em>.</li>
+</ul>
+<hr>
+</div><div id="tabs-7-p-3" class="sg-tabpanel" role="tabpanel"><h3 class="sg-tabpanel-heading">4. Organización de páginas y menús</h3>
+<p>La estructura de tu web define cómo se mueven los visitantes por ella.</p>
+<ul>
+<li><strong>Menú de navegación principal:</strong> Mantenlo claro y sencillo (idealmente entre 4 y 6 opciones principales). Un exceso de botones confunde al usuario.</li>
+<li><strong>Pie de página (<em>Footer</em>):</strong> Es el lugar estándar para colocar enlaces secundarios e imprescindibles: <em>Aviso legal</em>, <em>Política de privacidad</em>, <em>Política de cookies</em>, datos de contacto y redes sociales.</li>
+<li><strong>Enlaces internos:</strong> Conecta tus páginas entre sí (por ejemplo, desde un artículo del blog hacia la página de un servicio relacionado) para guiar al visitante.</li>
+<li><strong>Páginas de error (404):</strong> Comprueba de vez en cuando que no existan enlaces rotos y personaliza la página de "No encontrado" con un botón para volver al inicio.</li>
+</ul>
+<hr>
+</div><div id="tabs-7-p-4" class="sg-tabpanel" role="tabpanel"><h3 class="sg-tabpanel-heading">5. Herramientas esenciales de administración</h3>
+<p>Para gestionar una web con eficiencia sin perder tiempo, existen herramientas gratuitas muy prácticas que complementan al panel de tu CMS:</p>
+<table>
+<thead>
+<tr>
+<th align="left">Categoría</th>
+<th align="left">Herramientas recomendadas</th>
+<th align="left">Para qué sirven</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Analítica y tráfico</strong></td>
+<td align="left"><em>Google Analytics</em>, <em>Plausible</em>, <em>Matomo</em></td>
+<td align="left">Saber cuántas visitas tienes, de dónde vienen y qué páginas leen más.</td>
+</tr>
+<tr>
+<td align="left"><strong>Rendimiento y buscadores</strong></td>
+<td align="left"><em>Google Search Console</em>, <em>PageSpeed Insights</em></td>
+<td align="left">Detectar errores técnicos, ver cómo apareces en Google y medir la velocidad de carga.</td>
+</tr>
+<tr>
+<td align="left"><strong>Imágenes</strong></td>
+<td align="left"><em>TinyPNG</em>, <em>Squoosh</em>, <em>Canva</em></td>
+<td align="left">Comprimir imágenes sin perder calidad, convertirlas a WebP y crear gráficos sencillos.</td>
+</tr>
+<tr>
+<td align="left"><strong>Mantenimiento</strong></td>
+<td align="left"><em>Panel del CMS</em>, <em>Plugins de caché</em></td>
+<td align="left">Actualizar el sistema, revisar formularios y acelerar la carga de las páginas.</td>
+</tr>
+<tr>
+<td align="left"><strong>Comunicación</strong></td>
+<td align="left"><em>Brevo</em>, <em>Mailchimp</em></td>
+<td align="left">Gestionar las listas de correo obtenidas en tus formularios y enviar boletines.</td>
+</tr>
+</tbody></table>
+<hr>
+</div><div id="tabs-7-p-5" class="sg-tabpanel" role="tabpanel"><h3 class="sg-tabpanel-heading">Rutina básica de administración</h3>
+<ul>
+<li><strong>Cada semana:</strong> Responder mensajes de formularios, revisar comentarios y comprobar que no haya actualizaciones pendientes.</li>
+<li><strong>Cada mes:</strong> Revisar las estadísticas de visitas, comprobar que las copias de seguridad funcionan y detectar posibles enlaces rotos.</li>
+<li><strong>Cada trimestre:</strong> Actualizar información que haya quedado antigua (precios, horarios, teléfonos, fotos de equipo) y limpiar imágenes o borradores que ya no utilices.</li>
+</ul>
+</div></div></div>
+</div>
+</div>
+</section>
+
+<section id="conceptos-basicos-de-internet-8" class="md-section layout-band scroll-mt-24">
+<div class="sg-section-inner">
+<div class="sg-section-head">
+  <span class="sg-section-num">08</span>
+  <h2 id="conceptos-basicos-de-internet-8-heading">Conceptos básicos de Internet y páginas web</h2>
+</div>
+<div class="sg-section-content">
+
+<p>Cuando escribes una dirección en el navegador y pulsas <em>Enter</em>, en menos de un segundo ocurre un proceso fascinante en el que intervienen varias piezas clave. Entender qué es cada una te permitirá gestionar cualquier proyecto web con total seguridad, sin necesidad de ser informático.</p>
+<p>Para hacerlo más fácil, vamos a utilizar una analogía clásica: <strong>construir y visitar una casa</strong>.</p>
+<hr>
+<div class="sg-tabs" data-sg-tabs="tabs-8"><div class="sg-tablist" role="tablist"><button type="button" class="sg-tab is-active" role="tab" aria-selected="true" data-tab-target="tabs-8-p-0">1. El Dominio (La dirección de tu casa)</button><button type="button" class="sg-tab" role="tab" aria-selected="false" data-tab-target="tabs-8-p-1">2. El Hosting o Alojamiento web (El terreno y la casa)</button><button type="button" class="sg-tab" role="tab" aria-selected="false" data-tab-target="tabs-8-p-2">3. Las DNS (La agenda de contactos de Internet)</button><button type="button" class="sg-tab" role="tab" aria-selected="false" data-tab-target="tabs-8-p-3">4. El Navegador web (El vehículo que te lleva)</button><button type="button" class="sg-tab" role="tab" aria-selected="false" data-tab-target="tabs-8-p-4">5. ¿Cómo funciona una web paso a paso?</button><button type="button" class="sg-tab" role="tab" aria-selected="false" data-tab-target="tabs-8-p-5">Resumen rápido</button></div><div class="sg-tabpanels"><div id="tabs-8-p-0" class="sg-tabpanel is-active" role="tabpanel"><h3 class="sg-tabpanel-heading">1. El Dominio (La dirección de tu casa)</h3>
+<p>El <strong>dominio</strong> es el nombre único que identifica a tu página web en Internet (por ejemplo: <code>google.com</code>, <code>wikipedia.org</code> o <code>tutienda.es</code>).</p>
+<ul>
+<li><strong>¿Para qué sirve?</strong> Los ordenadores en realidad se comunican usando números llamados <strong>direcciones IP</strong> (como <code>142.250.184.14</code>). Como recordar cadenas de números sería imposible para las personas, existen los dominios, que traducen esos números a nombres fáciles de recordar.</li>
+<li><strong>Partes de un dominio:</strong><ul>
+<li><strong>Nombre:</strong> La marca o palabra clave (<code>tutienda</code>).</li>
+<li><strong>Extensión o TLD (<em>Top-Level Domain</em>):</strong> Lo que va después del punto (<code>.com</code>, <code>.es</code>, <code>.org</code>, <code>.net</code>).</li>
+</ul>
+</li>
+<li><strong>Propiedad:</strong> Un dominio no se compra para siempre, sino que <strong>se alquila por años</strong> (normalmente de 1 en 1 año) a través de un <em>registrador de dominios</em>.</li>
+</ul>
+<hr>
+</div><div id="tabs-8-p-1" class="sg-tabpanel" role="tabpanel"><h3 class="sg-tabpanel-heading">2. El Hosting o Alojamiento web (El terreno y la casa)</h3>
+<p>El <strong>hosting</strong> es un espacio físico en un ordenador especial (llamado <strong>servidor</strong>) que está encendido y conectado a Internet las 24 horas del día, los 365 días del año.</p>
+<ul>
+<li><strong>¿Qué se guarda ahí?</strong> Todos los archivos que forman tu página web: textos, imágenes, vídeos, el código de diseño, la base de datos e incluso tus cuentas de correo profesional (<code>hola@tutienda.es</code>).</li>
+<li><strong>Tipos habituales:</strong><ul>
+<li><strong>Hosting compartido:</strong> Varias webs comparten el mismo servidor (como vivir en un edificio de pisos). Es la opción más económica e ideal para empezar.</li>
+<li><strong>VPS (Servidor Privado Virtual):</strong> Tienes recursos dedicados solo para tu web dentro de un servidor mayor (como un chalet adosado).</li>
+<li><strong>Servidor dedicado o <em>Cloud</em>:</strong> Toda la potencia está reservada para proyectos grandes o con mucho tráfico.</li>
+</ul>
+</li>
+</ul>
+<hr>
+</div><div id="tabs-8-p-2" class="sg-tabpanel" role="tabpanel"><h3 class="sg-tabpanel-heading">3. Las DNS (La agenda de contactos de Internet)</h3>
+<p><strong>DNS</strong> son las siglas de <em>Domain Name System</em> (<strong>Sistema de Nombres de Dominio</strong>). Actúa como la gran guía telefónica de Internet.</p>
+<ul>
+<li><strong>¿Cómo funciona?</strong> Es el puente que conecta tu <strong>dominio</strong> con tu <strong>hosting</strong>. Cuando alguien escribe <code>tutienda.es</code>, las DNS son las encargadas de responder: <em>"Ese dominio vive en el servidor con la dirección IP <code>192.168.1.50</code>"</em>.</li>
+<li>Si alguna vez cambias tu web de un proveedor de hosting a otro, solo tendrás que actualizar los registros DNS para que el dominio apunte a la nueva "casa".</li>
+</ul>
+<hr>
+</div><div id="tabs-8-p-3" class="sg-tabpanel" role="tabpanel"><h3 class="sg-tabpanel-heading">4. El Navegador web (El vehículo que te lleva)</h3>
+<p>El <strong>navegador</strong> (como Google Chrome, Safari, Firefox o Microsoft Edge) es el programa instalado en tu ordenador o móvil que te permite explorar Internet.</p>
+<ul>
+<li><strong>¿Cuál es su trabajo?</strong> El servidor no te envía una "foto" de la web, sino archivos de código (principalmente HTML, CSS y JavaScript). El navegador <strong>lee ese código y lo interpreta</strong> al instante para dibujarlo en tu pantalla con sus colores, tipografías, botones e imágenes listos para usar.</li>
+</ul>
+<hr>
+</div><div id="tabs-8-p-4" class="sg-tabpanel" role="tabpanel"><h3 class="sg-tabpanel-heading">5. ¿Cómo funciona una web paso a paso?</h3>
+<p>Todo lo anterior se coordina en milisegundos cada vez que visitas una página:</p>
+<ol>
+<li><strong>Petición:</strong> Abres tu <strong>navegador</strong> y escribes la dirección de un <strong>dominio</strong> (por ejemplo, <code>ejemplo.com</code>).</li>
+<li><strong>Consulta DNS:</strong> El navegador pregunta a los servidores <strong>DNS</strong> cuál es la dirección IP exacta asociada a ese dominio.</li>
+<li><strong>Conexión al servidor:</strong> Una vez obtenida la IP, el navegador se conecta directamente al <strong>hosting</strong> (servidor) donde está alojada la web.</li>
+<li><strong>Envío de archivos:</strong> El servidor prepara la página (buscando datos e imágenes si usa un CMS) y envía los archivos de vuelta al navegador a través de una conexión segura (<strong>HTTPS</strong>).</li>
+<li><strong>Renderizado (Visualización):</strong> Tu <strong>navegador</strong> recibe el código, lo interpreta y te muestra la página web completa en pantalla.</li>
+</ol>
+<hr>
+</div><div id="tabs-8-p-5" class="sg-tabpanel" role="tabpanel"><h3 class="sg-tabpanel-heading">Resumen rápido</h3>
+<table>
+<thead>
+<tr>
+<th align="left">Concepto</th>
+<th align="left">Analogía de la casa</th>
+<th align="left">Función principal</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Dominio</strong></td>
+<td align="left">La dirección postal</td>
+<td align="left">Nombre fácil de recordar para encontrar tu web.</td>
+</tr>
+<tr>
+<td align="left"><strong>Hosting</strong></td>
+<td align="left">El terreno / la casa</td>
+<td align="left">Ordenador encendido 24/7 que guarda los archivos de la web.</td>
+</tr>
+<tr>
+<td align="left"><strong>DNS</strong></td>
+<td align="left">La guía telefónica / GPS</td>
+<td align="left">Conecta el nombre del dominio con la IP del hosting.</td>
+</tr>
+<tr>
+<td align="left"><strong>Navegador</strong></td>
+<td align="left">El coche que conduces</td>
+<td align="left">Interpreta el código de la web para que puedas verla e interactuar.</td>
+</tr>
+<tr>
+<td align="left"><strong>Dirección IP</strong></td>
+<td align="left">Las coordenadas GPS</td>
+<td align="left">Número único que identifica a un servidor en Internet.</td>
+</tr>
+</tbody></table>
+</div></div></div>
+</div>
+</div>
+</section>
+</div>
+    </main>
+
+    <footer class="bg-zinc-50 border-t border-zinc-200 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="w-8 h-8 bg-zinc-900 rounded flex items-center justify-center text-white font-bold text-xs">SP</div>
+                        <span class="font-display font-bold text-xl tracking-tight">Solución de problemas</span>
+                    </div>
+                    <p class="text-zinc-500 max-w-sm leading-relaxed">
+                        Guía profesional para el diagnóstico, reparación y mantenimiento preventivo de sitios web modernos. Mantén tu presencia online siempre activa.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-zinc-900 mb-6">Navegación</h4>
+                    <ul class="space-y-4 text-sm text-zinc-600">
+                        <li><a href="#1-errores-mas-comunes-1" class="hover:text-blue-600 transition-colors">Errores comunes</a></li>
+                        <li><a href="#2-protocolo-rapido-de-2" class="hover:text-blue-600 transition-colors">Protocolo rápido</a></li>
+                        <li><a href="#4-cuando-contratar-ayuda-4" class="hover:text-blue-600 transition-colors">Contratar ayuda</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-zinc-900 mb-6">Recursos</h4>
+                    <ul class="space-y-4 text-sm text-zinc-600">
+                        <li><a href="#mantenimiento-y-prevencion-de-6" class="hover:text-blue-600 transition-colors">Prevención</a></li>
+                        <li><a href="#conceptos-basicos-de-internet-8" class="hover:text-blue-600 transition-colors">Conceptos básicos</a></li>
+                        <li><a href="#resumen-que-tener-a-5" class="hover:text-blue-600 transition-colors">Kit de ayuda</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-zinc-200 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-xs text-zinc-400 font-medium">© 2024 Guía de Solución de problemas y reparación. Todos los derechos reservados.</p>
+                <div class="flex gap-6">
+                    <div class="w-4 h-4 bg-zinc-200 rounded-full"></div>
+                    <div class="w-4 h-4 bg-zinc-200 rounded-full"></div>
+                    <div class="w-4 h-4 bg-zinc-200 rounded-full"></div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuToggle = document.getElementById('menu-toggle');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const menuLinks = mobileMenu.querySelectorAll('a');
+
+            const toggleMenu = () => {
+                const isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
+                menuToggle.setAttribute('aria-expanded', !isExpanded);
+                mobileMenu.classList.toggle('hidden');
+            };
+
+            menuToggle.addEventListener('click', toggleMenu);
+
+            menuLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // Smooth scroll adjustment for sticky header
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        const headerOffset = 80;
+                        const elementPosition = target.getBoundingClientRect().top;
+                        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+                        window.scrollTo({
+                            top: offsetPosition,
+                            behavior: "smooth"
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+
+<script id="sitegen-interactive-js">(function () {
+  // Reading progress bar
+  var progressBar = document.getElementById('sg-progress-bar');
+  if (progressBar) {
+    window.addEventListener('scroll', function () {
+      var docEl = document.documentElement;
+      var max = docEl.scrollHeight - window.innerHeight;
+      var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      progressBar.style.width = pct.toFixed(1) + '%';
+    }, { passive: true });
+  }
+
+  // Interactive Tabs
+  document.querySelectorAll('[data-sg-tabs]').forEach(function (group) {
+    var tabs = Array.from(group.querySelectorAll('[role="tab"]'));
+    var panels = Array.from(group.querySelectorAll('[role="tabpanel"]'));
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var targetId = tab.getAttribute('data-tab-target');
+        tabs.forEach(function (t) {
+          var active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach(function (p) {
+          p.classList.toggle('is-active', p.id === targetId);
+        });
+      });
+    });
+  });
+
+  // Interactive Carousels / Slides
+  document.querySelectorAll('[data-sg-carousel]').forEach(function (carousel) {
+    var track = carousel.querySelector('.sg-carousel-track');
+    var slides = Array.from(carousel.querySelectorAll('.sg-slide'));
+    var dots = Array.from(carousel.querySelectorAll('.sg-dot'));
+    var counter = carousel.querySelector('.sg-carousel-counter');
+    var prevBtn = carousel.querySelector('.sg-prev');
+    var nextBtn = carousel.querySelector('.sg-next');
+    var toggleAll = carousel.querySelector('.sg-carousel-toggle-all');
+    if (!track || slides.length === 0) return;
+
+    var current = 0;
+    function setActive(idx) {
+      current = Math.max(0, Math.min(slides.length - 1, idx));
+      dots.forEach(function (d, i) { d.classList.toggle('is-active', i === current); });
+      if (counter) counter.textContent = (current + 1) + ' / ' + slides.length;
+    }
+
+    function goTo(idx) {
+      var nextIdx = Math.max(0, Math.min(slides.length - 1, idx));
+      setActive(nextIdx);
+      var target = slides[nextIdx];
+      if (target) {
+        track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+      }
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', function () { goTo(current - 1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { goTo(current + 1); });
+    dots.forEach(function (d) {
+      d.addEventListener('click', function () {
+        goTo(parseInt(d.getAttribute('data-dot-index') || '0', 10));
+      });
+    });
+
+    track.addEventListener('scroll', function () {
+      if (carousel.classList.contains('is-expanded')) return;
+      var scrollLeft = track.scrollLeft;
+      var closest = 0;
+      var minDist = Infinity;
+      slides.forEach(function (s, i) {
+        var dist = Math.abs((s.offsetLeft - track.offsetLeft) - scrollLeft);
+        if (dist < minDist) { minDist = dist; closest = i; }
+      });
+      setActive(closest);
+    }, { passive: true });
+
+    if (toggleAll) {
+      toggleAll.addEventListener('click', function () {
+        var expanded = carousel.classList.toggle('is-expanded');
+        toggleAll.setAttribute('aria-pressed', expanded ? 'true' : 'false');
+        toggleAll.textContent = expanded ? 'Ver slides' : 'Ver todo';
+        if (counter) counter.textContent = expanded ? slides.length + ' elementos' : (current + 1) + ' / ' + slides.length;
+      });
+    }
+  });
+
+  // Live Table Filters
+  document.querySelectorAll('[data-table-filter]').forEach(function (input) {
+    var tableId = input.getAttribute('data-table-filter');
+    var table = document.querySelector('[data-filterable-table="' + tableId + '"]');
+    if (!table) return;
+    input.addEventListener('input', function () {
+      var q = (input.value || '').toLowerCase().trim();
+      table.querySelectorAll('tbody tr').forEach(function (row) {
+        var text = (row.textContent || '').toLowerCase();
+        row.style.display = !q || text.indexOf(q) !== -1 ? '' : 'none';
+      });
+    });
+  });
+})();</script></body></html>

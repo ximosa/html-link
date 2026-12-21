@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cómo hacer una copia de seguridad de una página web | Guía Corporativa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&amp;family=Manrope:wght@300;400;600;700;800&amp;display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        surface: '#F8FAFC',
+                    },
+                    fontFamily: {
+                        sans: ['DM Sans', 'sans-serif'],
+                        display: ['Manrope', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'DM Sans', sans-serif; color: #1e293b; line-height: 1.6; }
+        h1, h2, h3, .font-display { font-family: 'Manrope', sans-serif; font-weight: 700; letter-spacing: -0.02em; }
+        
+        /* Estilos para el contenido Markdown inyectado */
+        .md-section { padding: 4rem 0; border-bottom: 1px solid #e2e8f0; }
+        .md-section:nth-child(even) { background-color: #f8fafc; }
+        .md-section h2 { font-size: 1.875rem; color: #0c4a6e; margin-bottom: 1.5rem; }
+        .md-section h3 { font-size: 1.25rem; color: #0369a1; margin-top: 2rem; margin-bottom: 1rem; }
+        .md-section p { margin-bottom: 1.25rem; font-size: 1.1rem; color: #334155; }
+        .md-section ul, .md-section ol { margin-bottom: 1.25rem; padding-left: 1.5rem; }
+        .md-section li { margin-bottom: 0.5rem; }
+        .md-table-wrap { overflow-x: auto; margin: 2rem 0; border-radius: 0.5rem; border: 1px solid #e2e8f0; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th { background: #f1f5f9; text-align: left; padding: 0.75rem 1rem; font-weight: 600; border-bottom: 2px solid #e2e8f0; }
+        td { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; font-variant-numeric: tabular-nums; }
+        
+        .nav-link-active { color: #0284c7; font-weight: 600; border-bottom: 2px solid #0284c7; }
+        
+        /* Glassmorphism Effect */
+        .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+<style id="sitegen-md-styles">
+html { scroll-padding-top: 5.5rem; overflow-x: hidden; scroll-behavior: smooth; }
+body { overflow-x: hidden; }
+header nav a { white-space: nowrap; }
+
+.md-hero-intro { color: #334155; font-size: 1.0625rem; line-height: 1.75; }
+.md-hero-intro p + p { margin-top: 0.9rem; }
+.md-hero-intro blockquote { margin: 1.25rem 0; padding: 1rem 1.25rem; border: 1px solid rgba(15,23,42,0.10); border-radius: 12px; background: rgba(15,23,42,0.025); font-style: italic; color: #111827; }
+.md-hero-intro ul, .md-hero-intro ol { margin: 1rem 0; padding-left: 1.4rem; }
+.md-hero-intro ul { list-style: disc; }
+.md-hero-intro ol { list-style: decimal; }
+.md-hero-intro li + li { margin-top: 0.45rem; }
+.md-hero-intro strong { color: #111827; font-weight: 600; }
+.md-hero-intro a { color: #1D4ED8; text-decoration: underline; text-underline-offset: 3px; }
+
+.md-verbatim-root { display: flex; flex-direction: column; gap: 1.75rem; }
+.md-section { background: #FFFFFF; border: 1px solid rgba(15,23,42,0.10); border-radius: 12px; padding: clamp(1.35rem, 3vw, 2.25rem); color: #334155;  }
+.md-section::before { content: attr(data-section-index); display: block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; color: #64748B; margin-bottom: 0.5rem; font-variant-numeric: tabular-nums; }
+.md-section h1, .md-section h2 { color: #111827; font-size: clamp(1.35rem, 2.4vw, 1.85rem); font-weight: 700; line-height: 1.25; margin: 0 0 1rem 0; text-wrap: balance; }
+.md-section h3 { color: #111827; font-size: 1.2rem; font-weight: 600; line-height: 1.35; margin: 1.75rem 0 0.65rem 0; }
+.md-section h4 { color: #111827; font-size: 1.05rem; font-weight: 600; margin: 1.35rem 0 0.5rem 0; }
+.md-section p { font-size: 1rem; line-height: 1.75; margin: 0.85rem 0; }
+.md-section p:last-child { margin-bottom: 0; }
+.md-section strong { color: #111827; font-weight: 600; }
+.md-section em { font-style: italic; }
+.md-section a { color: #1D4ED8; text-decoration: underline; text-underline-offset: 3px; word-break: break-word; }
+.md-section ul, .md-section ol { margin: 0.9rem 0; padding-left: 1.45rem; }
+.md-section ul { list-style: disc; }
+.md-section ol { list-style: decimal; }
+.md-section li { font-size: 1rem; line-height: 1.7; padding-left: 0.2rem; }
+.md-section li + li { margin-top: 0.45rem; }
+.md-section li > ul, .md-section li > ol { margin-top: 0.4rem; margin-bottom: 0.4rem; }
+.md-section li input[type="checkbox"] { margin-right: 0.5rem; accent-color: #1D4ED8; }
+.md-section blockquote { margin: 1.35rem 0; padding: 1.1rem 1.35rem; background: rgba(15,23,42,0.025); border: 1px solid rgba(15,23,42,0.10); border-radius: 12px; font-style: italic; color: #111827; }
+.md-section blockquote p { margin: 0.35rem 0; }
+.md-section hr { border: 0; border-top: 1px solid rgba(15,23,42,0.10); margin: 1.75rem 0; }
+.md-section code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; font-size: 0.875em; padding: 0.15em 0.4em; border-radius: 5px; background: rgba(15,23,42,0.025); color: #111827; }
+.md-section pre { margin: 1.25rem 0; padding: 1.1rem 1.25rem; border-radius: 10px; background: #0F172A; color: #E2E8F0; overflow-x: auto; border: 1px solid rgba(255,255,255,0.08); }
+.md-section pre code { background: transparent; padding: 0; color: inherit; font-size: 0.875rem; line-height: 1.65; }
+.md-table-wrap { width: 100%; overflow-x: auto; margin: 1.35rem 0; border: 1px solid rgba(15,23,42,0.10); border-radius: 12px; }
+.md-section table { width: 100%; border-collapse: collapse; min-width: 480px; font-size: 0.9375rem; }
+.md-section th { text-align: left; font-weight: 600; color: #111827; background: rgba(15,23,42,0.025); padding: 0.8rem 1rem; border-bottom: 1px solid rgba(15,23,42,0.10); white-space: nowrap; }
+.md-section td { padding: 0.78rem 1rem; border-bottom: 1px solid rgba(15,23,42,0.10); vertical-align: top; font-variant-numeric: tabular-nums; }
+.md-section tr:last-child td { border-bottom: 0; }
+.md-omitted-img-alt { display: inline-block; font-size: 0.875rem; font-style: italic; color: #64748B; }
+@media (max-width: 640px) {
+  .md-section { padding: 1.2rem; }
+  .md-section table { font-size: 0.875rem; min-width: 380px; }
+  .md-section th, .md-section td { padding: 0.65rem 0.75rem; }
+}</style></head>
+<body class="bg-white text-slate-800 antialiased">
+
+    <!-- HEADER & NAVIGATION -->
+    <header class="sticky top-0 z-50 w-full glass border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 min-w-0">
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center shadow-md shadow-brand-200">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                </div>
+                <span class="font-display font-extrabold text-slate-900 truncate max-w-[180px] sm:max-w-none tracking-tight">WEB BACKUP PRO</span>
+            </div>
+
+            <!-- Desktop Nav -->
+            <nav class="hidden lg:flex items-center gap-6 shrink-0 text-sm font-medium text-slate-600">
+                <a href="#1-que-debe-guardarse-1" class="hover:text-brand-600 transition-colors whitespace-nowrap">1. ¿Qué?</a>
+                <a href="#2-donde-almacenar-las-2" class="hover:text-brand-600 transition-colors whitespace-nowrap">2. ¿Dónde?</a>
+                <a href="#3-como-hacer-la-3" class="hover:text-brand-600 transition-colors whitespace-nowrap">3. ¿Cómo?</a>
+                <a href="#con-que-frecuencia-hacer-5" class="hover:text-brand-600 transition-colors whitespace-nowrap">Frecuencia</a>
+                <a href="#resumen-tu-lista-de-11" class="bg-brand-600 text-white px-4 py-2 rounded-full hover:bg-brand-700 transition-all shadow-sm">Resumen</a>
+            </nav>
+
+            <!-- Mobile Toggle -->
+            <button id="menu-toggle" class="lg:hidden inline-flex items-center justify-center p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none shrink-0" aria-expanded="false">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path id="menu-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+        </div>
+
+        <!-- Mobile Menu (In-flow) -->
+        <div id="mobile-menu" class="hidden lg:hidden w-full border-t border-slate-100 bg-white px-4 py-4 max-h-[80vh] overflow-y-auto">
+            <nav class="flex flex-col gap-1">
+                <a href="#1-que-debe-guardarse-1" class="px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-3">
+                    <span class="text-xs font-bold text-brand-600 w-5">01</span> 1. ¿Qué debe guardarse?
+                </a>
+                <a href="#2-donde-almacenar-las-2" class="px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-3">
+                    <span class="text-xs font-bold text-brand-600 w-5">02</span> 2. ¿Dónde almacenar?
+                </a>
+                <a href="#3-como-hacer-la-3" class="px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-3">
+                    <span class="text-xs font-bold text-brand-600 w-5">03</span> 3. ¿Cómo hacer la copia?
+                </a>
+                <a href="#4-como-comprobar-que-4" class="px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-3">
+                    <span class="text-xs font-bold text-brand-600 w-5">04</span> 4. ¿Cómo comprobar?
+                </a>
+                <a href="#con-que-frecuencia-hacer-5" class="px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-3">
+                    <span class="text-xs font-bold text-brand-600 w-5">05</span> Frecuencia de copias
+                </a>
+                <div class="h-px bg-slate-100 my-2"></div>
+                <a href="#1-contrasenas-seguras-y-6" class="px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-lg">1. Contraseñas</a>
+                <a href="#2-gestion-de-roles-7" class="px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-lg">2. Gestión roles</a>
+                <a href="#3-certificados-ssl-y-8" class="px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-lg">3. Certificados</a>
+                <a href="#4-actualizaciones-constantes-9" class="px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-lg">4. Actualizaciones</a>
+                <a href="#5-medidas-basicas-de-10" class="px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-lg">5. Medidas básicas</a>
+                <a href="#resumen-tu-lista-de-11" class="mt-2 px-4 py-3 bg-brand-600 text-white rounded-lg text-center font-bold">Resumen rápido</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="relative overflow-hidden bg-brand-900 pt-16 pb-20 sm:pt-24 sm:pb-32">
+        <!-- Abstract Geometric Pattern -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                    <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+                        <path d="M 10 0 L 0 0 0 10" fill="none" stroke="white" stroke-width="0.5"></path>
+                    </pattern>
+                </defs>
+                <rect width="100" height="100" fill="url(#grid)"></rect>
+                <circle cx="80" cy="20" r="15" fill="white" filter="blur(20px)"></circle>
+                <circle cx="20" cy="80" r="20" fill="white" filter="blur(30px)"></circle>
+            </svg>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="text-white">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-800/50 border border-brand-700 text-brand-200 text-sm font-semibold mb-6">
+                        <span class="flex h-2 w-2 rounded-full bg-green-400"></span>
+                        Guía de Seguridad Digital 2024
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-6 leading-tight">
+                        Cómo hacer una copia de seguridad de una página web
+                    </h1>
+                    <div class="prose prose-invert text-brand-100 text-lg sm:text-xl max-w-2xl font-light leading-relaxed mb-8 md-hero-intro">
+                        <div class="md-hero-intro"><p>Tener una copia de seguridad (<em>backup</em>) de tu página web es como tener un seguro de vida digital. Si ocurre un error técnico, una actualización sale mal o sufres un ataque informático, una buena copia te permitirá volver a poner tu sitio en marcha en cuestión de minutos sin perder tu trabajo.</p><hr></div>
+                    </div>
+                </div>
+
+                <!-- Interactive Hero Graphic (Summary Card) -->
+                <div class="hidden lg:block">
+                    <div class="bg-white rounded-2xl shadow-2xl p-8 transform rotate-2">
+                        <h3 class="text-slate-900 font-bold text-xl mb-6 flex items-center gap-2">
+                            <svg class="w-6 h-6 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                            Plan de Continuidad
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                <div class="w-10 h-10 bg-brand-100 rounded-full flex items-center justify-center text-brand-600 font-bold mr-4">1</div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-bold text-slate-800">Copia de Archivos</p>
+                                    <p class="text-xs text-slate-500">Documentos, temas y núcleo CMS</p>
+                                </div>
+                                <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                            </div>
+                            <div class="flex items-center p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                <div class="w-10 h-10 bg-brand-100 rounded-full flex items-center justify-center text-brand-600 font-bold mr-4">2</div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-bold text-slate-800">Base de Datos</p>
+                                    <p class="text-xs text-slate-500">Posteos, usuarios y configuración</p>
+                                </div>
+                                <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                            </div>
+                            <div class="flex items-center p-4 bg-brand-50 rounded-xl border border-brand-100 ring-2 ring-brand-500 ring-offset-2">
+                                <div class="w-10 h-10 bg-brand-600 rounded-full flex items-center justify-center text-white font-bold mr-4">3</div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-bold text-brand-900">Almacenamiento Off-site</p>
+                                    <p class="text-xs text-brand-600">Nube externa o servidor remoto</p>
+                                </div>
+                                <span class="text-xs font-bold text-brand-600 uppercase tracking-widest italic">Activo</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-24">
+        <div class="md-verbatim-root">
+<section id="1-que-debe-guardarse-1" class="md-section scroll-mt-24" data-section-index="01">
+<h2 id="1-que-debe-guardarse-1-heading">1. ¿Qué debe guardarse en una copia de seguridad?</h2>
+<p>Una página web moderna (especialmente si usa un CMS como WordPress) no es un único archivo, sino un conjunto de piezas que trabajan juntas. Para que la copia sea <strong>completa</strong>, debes guardar dos elementos fundamentales:</p>
+<h3>A. Los archivos de la web</h3>
+<p>Son todos los ficheros almacenados en tu servidor (normalmente dentro de la carpeta <code>public_html</code> o similar). Incluyen:</p>
+<ul>
+<li><strong>El núcleo del sistema:</strong> Los archivos propios del CMS que hacen que la web funcione.</li>
+<li><strong>Temas y plugins:</strong> El diseño visual y las extensiones que añaden funcionalidades.</li>
+<li><strong>Archivos multimedia:</strong> Todas las imágenes, vídeos, audios y documentos PDF que hayas subido.</li>
+<li><strong>Archivos de configuración:</strong> Ficheros clave (como <code>wp-config.php</code> o <code>.htaccess</code>) que conectan la web con la base de datos y definen reglas de seguridad.</li>
+</ul>
+<h3>B. La base de datos</h3>
+<p>Es el "cerebro" donde se almacena el contenido dinámico:</p>
+<ul>
+<li>El texto de tus páginas y entradas de blog.</li>
+<li>Los comentarios de los usuarios.</li>
+<li>Los perfiles y contraseñas de administradores y clientes.</li>
+<li>Los pedidos y datos de facturación (si tienes una tienda online).</li>
+<li>La configuración general de tus plugins y menús.</li>
+</ul>
+<blockquote>
+<p><strong>Importante:</strong> Si solo guardas los archivos pero olvidas la base de datos, perderás todos tus textos. Si solo guardas la base de datos, perderás tus imágenes y tu diseño. <strong>Siempre necesitas ambas partes.</strong></p>
+</blockquote>
+<hr>
+
+</section>
+
+<section id="2-donde-almacenar-las-2" class="md-section scroll-mt-24" data-section-index="02">
+<h2 id="2-donde-almacenar-las-2-heading">2. ¿Dónde almacenar las copias de forma segura?</h2>
+<p>Guardar la copia de seguridad en el mismo servidor donde está alojada tu web es un error muy común: si el servidor falla o es hackeado, perderás tanto la web como la copia.</p>
+<p>Para estar realmente protegido, lo ideal es seguir la <strong>regla del 3-2-1</strong>:</p>
+<ul>
+<li><strong>3 copias</strong> de tus datos (la web en vivo + 2 copias de seguridad).</li>
+<li><strong>2 soportes o ubicaciones distintas</strong> (por ejemplo, en la nube y en tu ordenador).</li>
+<li><strong>1 copia fuera del sitio</strong> (externa al servidor de tu proveedor de hosting).</li>
+</ul>
+<h3>Lugares recomendados para guardarlas:</h3>
+<ol>
+<li><strong>Almacenamiento en la nube:</strong> Servicios como Google Drive, Dropbox, OneDrive o Amazon S3. Muchos plugins de respaldo permiten enviar las copias automáticamente allí.</li>
+<li><strong>Almacenamiento local:</strong> Descargar una copia periódica a tu ordenador o a un disco duro externo.</li>
+<li><strong>Copias del proveedor de hosting:</strong> La mayoría de los hostings hacen copias automáticas diarias. Son muy útiles para emergencias rápidas, pero <strong>nunca dependas únicamente de ellas</strong>.</li>
+</ol>
+<hr>
+
+</section>
+
+<section id="3-como-hacer-la-3" class="md-section scroll-mt-24" data-section-index="03">
+<h2 id="3-como-hacer-la-3-heading">3. ¿Cómo hacer la copia de seguridad?</h2>
+<p>Dependiendo de tu nivel técnico y del tipo de web, existen tres métodos principales:</p>
+<ul>
+<li><strong>Mediante un plugin (la opción más sencilla):</strong> Si usas un CMS como WordPress, herramientas como <em>UpdraftPlus</em> o <em>BackWPup</em> te permiten programar copias automáticas y enviarlas a tu nube favorita con unos pocos clics.</li>
+<li><strong>Desde el panel de tu hosting (cPanel / Plesk):</strong> Tu proveedor suele ofrecer una herramienta llamada "Copias de seguridad" o "JetBackup" donde puedes descargar todo el sitio o restaurarlo fácilmente.</li>
+<li><strong>Método manual (avanzado):</strong> Consiste en descargar todos los archivos mediante un programa FTP (como <em>FileZilla</em>) y exportar la base de datos en formato <code>.sql</code> desde <em>phpMyAdmin</em>.</li>
+</ul>
+<hr>
+
+</section>
+
+<section id="4-como-comprobar-que-4" class="md-section scroll-mt-24" data-section-index="04">
+<h2 id="4-como-comprobar-que-4-heading">4. ¿Cómo comprobar que se pueden recuperar?</h2>
+<p><strong>Una copia de seguridad no comprobada no es una copia de seguridad real.</strong> Es habitual que un archivo se corrompa durante la descarga o que falte una tabla de la base de datos sin que te des cuenta.</p>
+<p>Para verificar que tus copias funcionan:</p>
+<ol>
+<li><strong>Revisa el tamaño y la integridad:</strong> Abre el archivo comprimido (<code>.zip</code> o <code>.tar.gz</code>) en tu ordenador para asegurarte de que no está vacío ni da error al descomprimir. Comprueba que el peso sea coherente con el tamaño real de tu web.</li>
+<li><strong>Revisa los registros (<em>logs</em>):</strong> Si usas un plugin o sistema automático, activa las notificaciones por correo electrónico para confirmar que el proceso terminó con éxito (<em>Backup completed</em>).</li>
+<li><strong>Haz una prueba de restauración en un entorno seguro:</strong> Al menos una vez cada pocos meses, intenta restaurar la copia en un <strong>entorno de pruebas (<em>staging</em>)</strong> o en un servidor local en tu ordenador (usando herramientas gratuitas como <em>LocalWP</em>). Si la web carga bien, se ven las imágenes y puedes navegar por el panel de control, tu copia es 100% válida.</li>
+</ol>
+<hr>
+
+</section>
+
+<section id="con-que-frecuencia-hacer-5" class="md-section scroll-mt-24" data-section-index="05">
+<h2 id="con-que-frecuencia-hacer-5-heading">¿Con qué frecuencia hacer copias?</h2>
+<ul>
+<li><strong>Webs corporativas o estáticas</strong> (se actualizan poco): Una copia semanal o mensual suele ser suficiente.</li>
+<li><strong>Blogs o revistas digitales</strong> (varios artículos a la semana): Copia diaria o antes de cada publicación importante.</li>
+<li><strong>Tiendas online (<em>E-commerce</em>) o webs con mucho movimiento:</strong> Copias diarias (o incluso en tiempo real) para no perder pedidos ni registros de clientes.</li>
+<li><strong>Siempre antes de cambios importantes:</strong> Realiza una copia manual justo antes de actualizar tu CMS, instalar un plugin nuevo o modificar el diseño.</li>
+</ul>
+<h1>Cómo proteger una página web y mantenerla segura</h1>
+<p>La seguridad de una página web no es algo que se configura una sola vez y se olvida; es un <strong>hábito de mantenimiento continuo</strong>. No importa si tienes una tienda online grande o un blog personal: los ataques automatizados (<em>bots</em>) rastrean todo internet buscando cualquier puerta abierta o fallo sencillo de explotar.</p>
+<p>A continuación, repasamos los pilares fundamentales para mantener tu sitio web protegido.</p>
+<hr>
+
+</section>
+
+<section id="1-contrasenas-seguras-y-6" class="md-section scroll-mt-24" data-section-index="06">
+<h2 id="1-contrasenas-seguras-y-6-heading">1. Contraseñas seguras y autenticación</h2>
+<p>Las contraseñas débiles (como <code>admin123</code>, <code>123456</code> o el nombre de tu empresa) son la puerta de entrada más habitual para los atacantes.</p>
+<ul>
+<li><strong>Usa contraseñas robustas y únicas:</strong> Combina al menos 12-16 caracteres con mayúsculas, minúsculas, números y símbolos. Nunca reutilices la contraseña de tu correo o redes sociales en tu web.</li>
+<li><strong>Utiliza un gestor de contraseñas:</strong> Herramientas como <em>Bitwarden</em>, <em>1Password</em> o <em>KeePass</em> generan y guardan contraseñas imposibles de adivinar para que no tengas que memorizarlas.</li>
+<li><strong>Activa la autenticación en dos pasos (2FA):</strong> Es una capa extra de protección. Aunque alguien robe tu contraseña, no podrá entrar sin un código temporal que se genera en tu teléfono móvil.</li>
+<li><strong>Evita el usuario "admin":</strong> No uses <code>admin</code> ni <code>administrador</code> como nombre de usuario principal, ya que es lo primero que prueban los atacantes.</li>
+</ul>
+<hr>
+
+</section>
+
+<section id="2-gestion-de-roles-7" class="md-section scroll-mt-24" data-section-index="07">
+<h2 id="2-gestion-de-roles-7-heading">2. Gestión de roles y permisos</h2>
+<p>No todo el mundo que colabora en tu web necesita tener el control total sobre ella. Aplicar el <strong>principio de mínimo privilegio</strong> reduce enormemente el riesgo de errores humanos o accesos indebidos.</p>
+<ul>
+<li><strong>Asigna roles adecuados:</strong> Si alguien solo va a escribir artículos, dale el rol de <em>Autor</em> o <em>Editor</em>, nunca de <em>Administrador</em>.</li>
+<li><strong>Elimina cuentas inactivas:</strong> Cuando un colaborador, empleado o proveedor externo termine su trabajo, revoca su acceso o borra su usuario inmediatamente.</li>
+<li><strong>Permisos de archivos en el servidor:</strong> A nivel técnico, los archivos del servidor deben tener permisos restringidos (generalmente <code>644</code> para archivos y <code>755</code> para carpetas) para impedir que usuarios no autorizados modifiquen el código de tu web.</li>
+</ul>
+<hr>
+
+</section>
+
+<section id="3-certificados-ssl-y-8" class="md-section scroll-mt-24" data-section-index="08">
+<h2 id="3-certificados-ssl-y-8-heading">3. Certificados SSL y conexión segura (HTTPS)</h2>
+<p>Un <strong>certificado SSL/TLS</strong> cifra la información que viaja entre el navegador del visitante y tu servidor. Es lo que permite que tu dirección empiece por <code>https://</code> y muestre el icono del candado en la barra del navegador.</p>
+<ul>
+<li><strong>¿Por qué es imprescindible?</strong><ul>
+<li>Protege datos sensibles (contraseñas, formularios de contacto, tarjetas de crédito) para que nadie pueda interceptarlos.</li>
+<li>Genera confianza en los visitantes (si no lo tienes, los navegadores muestran una alerta de <em>"Sitio no seguro"</em>).</li>
+<li>Ayuda al posicionamiento en Google (SEO).</li>
+</ul>
+</li>
+<li><strong>Cómo conseguirlo:</strong> La gran mayoría de los proveedores de hosting incluyen certificados SSL gratuitos (como <em>Let's Encrypt</em>) que se activan con un solo clic y se renuevan automáticamente.</li>
+</ul>
+<hr>
+
+</section>
+
+<section id="4-actualizaciones-constantes-9" class="md-section scroll-mt-24" data-section-index="09">
+<h2 id="4-actualizaciones-constantes-9-heading">4. Actualizaciones constantes</h2>
+<p>La gran mayoría de los hackeos en gestores de contenidos (como WordPress, Joomla o PrestaShop) ocurren por <strong>software desactualizado</strong>.</p>
+<p>Cada vez que se descubre una vulnerabilidad en un sistema, sus creadores lanzan una actualización para corregirla (<em>parche de seguridad</em>). Si tardas en actualizar, dejas esa vulnerabilidad expuesta.</p>
+<ul>
+<li><strong>Mantén al día los tres niveles:</strong><ol>
+<li>El núcleo del CMS.</li>
+<li>Todos los temas o plantillas.</li>
+<li>Todos los plugins o extensiones.</li>
+</ol>
+</li>
+<li><strong>Elimina lo que no uses:</strong> Si tienes un plugin o tema desactivado que ya no necesitas, <strong>bórralo</strong>. Un código que no usas sigue ocupando espacio y puede contener fallos de seguridad.</li>
+<li><strong>Buena práctica:</strong> Antes de hacer una actualización importante, asegúrate de tener una copia de seguridad reciente.</li>
+</ul>
+<hr>
+
+</section>
+
+<section id="5-medidas-basicas-de-10" class="md-section scroll-mt-24" data-section-index="10">
+<h2 id="5-medidas-basicas-de-10-heading">5. Medidas básicas de protección adicionales</h2>
+<p>Además de los cuatro pilares anteriores, estas acciones añaden un extra de tranquilidad muy fácil de implementar:</p>
+<ul>
+<li><strong>Instala un cortafuegos (<em>Firewall</em> o WAF):</strong> Bloquea el tráfico malicioso y a los <em>bots</em> antes de que lleguen a tu web. Servicios como <em>Cloudflare</em> (en su plan gratuito) o plugins de seguridad (como <em>Wordfence</em> o <em>iThemes Security</em>) cumplen esta función.</li>
+<li><strong>Limita los intentos de inicio de sesión:</strong> Configura tu web para que bloquee temporalmente a cualquier dirección IP que falle la contraseña varias veces seguidas (protección contra ataques de <em>fuerza bruta</em>).</li>
+<li><strong>Descarga recursos solo de fuentes oficiales:</strong> Nunca instales plugins o plantillas de pago descargadas gratis desde páginas dudosas (<em>nulled</em>). Suelen venir infectadas con código malicioso (<em>malware</em>) oculto.</li>
+<li><strong>Ten siempre copias de seguridad externas:</strong> Si a pesar de todo sufres un incidente, una copia de seguridad reciente y guardada fuera del servidor te permitirá recuperar tu web sin perder datos.</li>
+</ul>
+<hr>
+
+</section>
+
+<section id="resumen-tu-lista-de-11" class="md-section scroll-mt-24" data-section-index="11">
+<h2 id="resumen-tu-lista-de-11-heading">Resumen: Tu lista de revisión rápida</h2>
+<div class="md-table-wrap"><table>
+<thead>
+<tr>
+<th align="left">Acción</th>
+<th align="left">Frecuencia recomendada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Revisar y aplicar actualizaciones</td>
+<td align="left">Semanal (o activar automáticas)</td>
+</tr>
+<tr>
+<td align="left">Comprobar copias de seguridad</td>
+<td align="left">Mensual (restauración de prueba periódica)</td>
+</tr>
+<tr>
+<td align="left">Revisar usuarios y permisos</td>
+<td align="left">Trimestral</td>
+</tr>
+<tr>
+<td align="left">Cambiar contraseñas clave</td>
+<td align="left">Solo si sospechas de un acceso o tras cambios de equipo</td>
+</tr>
+<tr>
+<td align="left">Verificar que el SSL (HTTPS) sigue activo</td>
+<td align="left">Automático (revisar visualmente de vez en cuando)</td>
+</tr>
+</tbody></table></div>
+
+</section>
+</div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-1">
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="w-6 h-6 bg-brand-600 rounded flex items-center justify-center">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                        </div>
+                        <span class="font-display font-bold text-xl tracking-tight">WEB BACKUP PRO</span>
+                    </div>
+                    <p class="text-slate-400 text-sm">
+                        Protegiendo la integridad de activos digitales mediante estrategias de respaldo robustas y protocolos de seguridad avanzados.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-sm uppercase tracking-widest text-slate-500 mb-6">Contenidos</h4>
+                    <ul class="space-y-4 text-slate-300 text-sm">
+                        <li><a href="#1-que-debe-guardarse-1" class="hover:text-brand-400 transition-colors">Qué guardar</a></li>
+                        <li><a href="#2-donde-almacenar-las-2" class="hover:text-brand-400 transition-colors">Dónde almacenar</a></li>
+                        <li><a href="#3-como-hacer-la-3" class="hover:text-brand-400 transition-colors">Métodos de copia</a></li>
+                        <li><a href="#con-que-frecuencia-hacer-5" class="hover:text-brand-400 transition-colors">Frecuencia recomendada</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-sm uppercase tracking-widest text-slate-500 mb-6">Seguridad</h4>
+                    <ul class="space-y-4 text-slate-300 text-sm">
+                        <li><a href="#1-contrasenas-seguras-y-6" class="hover:text-brand-400 transition-colors">Autenticación</a></li>
+                        <li><a href="#3-certificados-ssl-y-8" class="hover:text-brand-400 transition-colors">Certificados SSL</a></li>
+                        <li><a href="#4-actualizaciones-constantes-9" class="hover:text-brand-400 transition-colors">Gestión de parches</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-slate-500 text-xs">
+                <p>© 2024 Guía de Seguridad Editorial. Todos los derechos reservados.</p>
+                <div class="flex gap-6">
+                    <span>Documentación Técnica</span>
+                    <span>Soporte</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script>
+        // Menú móvil
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+
+        menuToggle.addEventListener('click', () => {
+            const isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
+            menuToggle.setAttribute('aria-expanded', !isExpanded);
+            mobileMenu.classList.toggle('hidden');
+            
+            // Cambiar icono
+            if (!isExpanded) {
+                menuIcon.setAttribute('d', 'M6 18L18 6M6 6l12 12');
+            } else {
+                menuIcon.setAttribute('d', 'M4 6h16M4 12h16M4 18h16');
+            }
+        });
+
+        // Cerrar menú al hacer clic en enlace
+        const mobileLinks = mobileMenu.querySelectorAll('a');
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                menuToggle.setAttribute('aria-expanded', 'false');
+                menuIcon.setAttribute('d', 'M4 6h16M4 12h16M4 18h16');
+            });
+        });
+
+        // Intersection Observer para resaltar navegación activa
+        const observerOptions = {
+            root: null,
+            rootMargin: '-20% 0px -70% 0px',
+            threshold: 0
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    if (!id) return;
+                    
+                    document.querySelectorAll('nav a').forEach(link => {
+                        link.classList.remove('nav-link-active');
+                        if (link.getAttribute('href') === `#${id}`) {
+                            link.classList.add('nav-link-active');
+                        }
+                    });
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section[id], div[id]').forEach((section) => {
+            observer.observe(section);
+        });
+    </script>
+
+</body></html>
