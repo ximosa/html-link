@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutorial Completo: Instalar WordPress en Google Cloud (GCP)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --accent: #2563eb;
+            --accent-soft: #eff6ff;
+            --text-main: #111827;
+            --text-muted: #4b5563;
+            --border-ui: #e4e4e7;
+            --bg-ui: #fafafa;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: #ffffff;
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: -0.025em;
+        }
+
+        /* Estilos para el contenido Markdown inyectado */
+        .md-section { margin-bottom: 4rem; scroll-margin-top: 6rem; }
+        .md-section h2 { 
+            font-size: 1.875rem; 
+            font-weight: 700; 
+            margin-bottom: 1.5rem; 
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-ui);
+            color: var(--text-main);
+        }
+        .md-section p { margin-bottom: 1.25rem; line-height: 1.7; font-size: 1.1rem; color: var(--text-muted); }
+        .md-section ul { list-style: none; padding-left: 0; margin-bottom: 1.5rem; }
+        .md-section ul li { 
+            position: relative; 
+            padding-left: 1.75rem; 
+            margin-bottom: 0.75rem; 
+            line-height: 1.6;
+        }
+        .md-section ul li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0.65rem;
+            width: 0.5rem;
+            height: 2px;
+            background-color: var(--accent);
+        }
+        .md-section a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; transition: opacity 0.2s; }
+        .md-section a:hover { opacity: 0.8; }
+        
+        /* Contenedores de tablas y código */
+        .md-table-wrap { overflow-x: auto; margin: 2rem 0; border: 1px solid var(--border-ui); border-radius: 8px; }
+        .md-verbatim-root { 
+            background: #18181b; 
+            color: #f4f4f5; 
+            padding: 1.5rem; 
+            border-radius: 8px; 
+            font-family: monospace; 
+            font-size: 0.9rem; 
+            overflow-x: auto;
+            margin: 1.5rem 0;
+        }
+
+        .hero-pattern {
+            background-image: radial-gradient(var(--border-ui) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        .active-nav {
+            color: var(--accent);
+            font-weight: 600;
+        }
+    </style>
+<style id="sitegen-md-styles">
+html { scroll-padding-top: 5.5rem; overflow-x: hidden; scroll-behavior: smooth; }
+body { overflow-x: hidden; }
+header nav a { white-space: nowrap; }
+
+.md-hero-intro { color: #334155; font-size: 1.0625rem; line-height: 1.75; }
+.md-hero-intro p + p { margin-top: 0.9rem; }
+.md-hero-intro blockquote { margin: 1.25rem 0; padding: 1rem 1.25rem; border: 1px solid rgba(15,23,42,0.10); border-radius: 12px; background: rgba(15,23,42,0.025); font-style: italic; color: #111827; }
+.md-hero-intro ul, .md-hero-intro ol { margin: 1rem 0; padding-left: 1.4rem; }
+.md-hero-intro ul { list-style: disc; }
+.md-hero-intro ol { list-style: decimal; }
+.md-hero-intro li + li { margin-top: 0.45rem; }
+.md-hero-intro strong { color: #111827; font-weight: 600; }
+.md-hero-intro a { color: #1D4ED8; text-decoration: underline; text-underline-offset: 3px; }
+
+.md-verbatim-root { display: flex; flex-direction: column; gap: 1.75rem; }
+.md-section { background: #FFFFFF; border: 1px solid rgba(15,23,42,0.10); border-radius: 12px; padding: clamp(1.35rem, 3vw, 2.25rem); color: #334155;  }
+.md-section::before { content: attr(data-section-index); display: block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; color: #64748B; margin-bottom: 0.5rem; font-variant-numeric: tabular-nums; }
+.md-section h1, .md-section h2 { color: #111827; font-size: clamp(1.35rem, 2.4vw, 1.85rem); font-weight: 700; line-height: 1.25; margin: 0 0 1rem 0; text-wrap: balance; }
+.md-section h3 { color: #111827; font-size: 1.2rem; font-weight: 600; line-height: 1.35; margin: 1.75rem 0 0.65rem 0; }
+.md-section h4 { color: #111827; font-size: 1.05rem; font-weight: 600; margin: 1.35rem 0 0.5rem 0; }
+.md-section p { font-size: 1rem; line-height: 1.75; margin: 0.85rem 0; }
+.md-section p:last-child { margin-bottom: 0; }
+.md-section strong { color: #111827; font-weight: 600; }
+.md-section em { font-style: italic; }
+.md-section a { color: #1D4ED8; text-decoration: underline; text-underline-offset: 3px; word-break: break-word; }
+.md-section ul, .md-section ol { margin: 0.9rem 0; padding-left: 1.45rem; }
+.md-section ul { list-style: disc; }
+.md-section ol { list-style: decimal; }
+.md-section li { font-size: 1rem; line-height: 1.7; padding-left: 0.2rem; }
+.md-section li + li { margin-top: 0.45rem; }
+.md-section li > ul, .md-section li > ol { margin-top: 0.4rem; margin-bottom: 0.4rem; }
+.md-section li input[type="checkbox"] { margin-right: 0.5rem; accent-color: #1D4ED8; }
+.md-section blockquote { margin: 1.35rem 0; padding: 1.1rem 1.35rem; background: rgba(15,23,42,0.025); border: 1px solid rgba(15,23,42,0.10); border-radius: 12px; font-style: italic; color: #111827; }
+.md-section blockquote p { margin: 0.35rem 0; }
+.md-section hr { border: 0; border-top: 1px solid rgba(15,23,42,0.10); margin: 1.75rem 0; }
+.md-section code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; font-size: 0.875em; padding: 0.15em 0.4em; border-radius: 5px; background: rgba(15,23,42,0.025); color: #111827; }
+.md-section pre { margin: 1.25rem 0; padding: 1.1rem 1.25rem; border-radius: 10px; background: #0F172A; color: #E2E8F0; overflow-x: auto; border: 1px solid rgba(255,255,255,0.08); }
+.md-section pre code { background: transparent; padding: 0; color: inherit; font-size: 0.875rem; line-height: 1.65; }
+.md-table-wrap { width: 100%; overflow-x: auto; margin: 1.35rem 0; border: 1px solid rgba(15,23,42,0.10); border-radius: 12px; }
+.md-section table { width: 100%; border-collapse: collapse; min-width: 480px; font-size: 0.9375rem; }
+.md-section th { text-align: left; font-weight: 600; color: #111827; background: rgba(15,23,42,0.025); padding: 0.8rem 1rem; border-bottom: 1px solid rgba(15,23,42,0.10); white-space: nowrap; }
+.md-section td { padding: 0.78rem 1rem; border-bottom: 1px solid rgba(15,23,42,0.10); vertical-align: top; font-variant-numeric: tabular-nums; }
+.md-section tr:last-child td { border-bottom: 0; }
+.md-omitted-img-alt { display: inline-block; font-size: 0.875rem; font-style: italic; color: #64748B; }
+@media (max-width: 640px) {
+  .md-section { padding: 1.2rem; }
+  .md-section table { font-size: 0.875rem; min-width: 380px; }
+  .md-section th, .md-section td { padding: 0.65rem 0.75rem; }
+}</style></head>
+<body class="min-h-screen flex flex-col">
+
+    <header class="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-md border-b border-zinc-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 min-w-0">
+            <!-- Logo Area -->
+            <div class="flex items-center gap-3 shrink-0 truncate max-w-[220px] sm:max-w-none">
+                <div class="w-8 h-8 bg-blue-600 rounded flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                </div>
+                <span class="font-display font-bold text-lg tracking-tight hidden sm:block">CloudDocs</span>
+                <span class="font-display font-bold text-lg tracking-tight sm:hidden">GCP Guide</span>
+            </div>
+
+            <!-- Desktop Nav (Primeros 4-5 enlaces) -->
+            <nav class="hidden lg:flex items-center gap-8 shrink-0">
+                <a href="#1-enlaces-oficiales-y-1" class="nav-link text-sm font-medium text-zinc-600 hover:text-blue-600 transition-colors whitespace-nowrap">1. Enlaces</a>
+                <a href="#2-requisitos-previos-2" class="nav-link text-sm font-medium text-zinc-600 hover:text-blue-600 transition-colors whitespace-nowrap">2. Requisitos</a>
+                <a href="#3-paso-1-crear-3" class="nav-link text-sm font-medium text-zinc-600 hover:text-blue-600 transition-colors whitespace-nowrap">3. Paso 1</a>
+                <a href="#4-paso-2-desplegar-4" class="nav-link text-sm font-medium text-zinc-600 hover:text-blue-600 transition-colors whitespace-nowrap">4. Paso 2</a>
+                <a href="#5-paso-3-reservar-5" class="nav-link text-sm font-medium text-zinc-600 hover:text-blue-600 transition-colors whitespace-nowrap">5. Paso 3</a>
+            </nav>
+
+            <!-- Mobile Toggle -->
+            <button id="menu-toggle" class="lg:hidden inline-flex items-center justify-center p-2 rounded-lg text-zinc-600 hover:bg-zinc-100 transition-colors shrink-0" aria-expanded="false">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path id="menu-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+        </div>
+
+        <!-- Mobile Menu (In-flow) -->
+        <div id="mobile-menu" class="hidden lg:hidden w-full border-t border-zinc-100 bg-white px-4 py-6 max-h-[80vh] overflow-y-auto">
+            <nav class="flex flex-col gap-4">
+                <a href="#1-enlaces-oficiales-y-1" class="mobile-nav-link flex items-center text-zinc-600 p-2 hover:bg-blue-50 rounded-md transition-colors">1. Enlaces Oficiales</a>
+                <a href="#2-requisitos-previos-2" class="mobile-nav-link flex items-center text-zinc-600 p-2 hover:bg-blue-50 rounded-md transition-colors">2. Requisitos Previos</a>
+                <a href="#3-paso-1-crear-3" class="mobile-nav-link flex items-center text-zinc-600 p-2 hover:bg-blue-50 rounded-md transition-colors">3. Crear Proyecto</a>
+                <a href="#4-paso-2-desplegar-4" class="mobile-nav-link flex items-center text-zinc-600 p-2 hover:bg-blue-50 rounded-md transition-colors">4. Desplegar WordPress</a>
+                <a href="#5-paso-3-reservar-5" class="mobile-nav-link flex items-center text-zinc-600 p-2 hover:bg-blue-50 rounded-md transition-colors">5. IP y Dominio</a>
+                <a href="#6-paso-4-instalar-6" class="mobile-nav-link flex items-center text-zinc-600 p-2 hover:bg-blue-50 rounded-md transition-colors">6. Certificado SSL</a>
+                <a href="#7-paso-5-primer-7" class="mobile-nav-link flex items-center text-zinc-600 p-2 hover:bg-blue-50 rounded-md transition-colors">7. Primer Acceso</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="relative bg-zinc-50 border-b border-zinc-200 hero-pattern overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 grid lg:grid-cols-2 gap-12 items-center">
+            <div class="relative z-10">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase bg-blue-100 text-blue-700 mb-6">
+                    Guía Técnica de Producción
+                </span>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-zinc-900 mb-6 leading-[1.1]">
+                    Tutorial Completo: Instalar WordPress en Google Cloud (GCP)
+                </h1>
+                <div class="md-hero-intro text-xl text-zinc-600 leading-relaxed max-w-xl">
+                    <div class="md-hero-intro"><p>Desplegar <strong>WordPress en Google Cloud Platform (GCP)</strong> te ofrece alto rendimiento, escalabilidad y control total sobre tu servidor. El método más rápido, seguro y recomendado para empezar es utilizando <strong>Cloud Marketplace</strong> con una instancia de <strong>Compute Engine</strong>.</p><hr></div>
+                </div>
+            </div>
+
+            <!-- SVG Geométrico / Índice Visual -->
+            <div class="hidden lg:block relative">
+                <div class="bg-white p-8 rounded-2xl shadow-xl shadow-zinc-200/50 border border-zinc-100 relative overflow-hidden">
+                    <svg class="absolute -right-12 -top-12 text-blue-50 w-64 h-64" fill="currentColor" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="50"></circle>
+                    </svg>
+                    <h3 class="font-display font-bold text-zinc-900 mb-6 relative">Contenido del tutorial</h3>
+                    <ul class="space-y-4 relative">
+                        <li class="flex items-center gap-4 group">
+                            <span class="w-8 h-8 flex items-center justify-center rounded bg-blue-50 text-blue-600 font-bold text-xs group-hover:bg-blue-600 group-hover:text-white transition-colors">01</span>
+                            <a href="#1-enlaces-oficiales-y-1" class="text-zinc-600 hover:text-blue-600 font-medium text-sm">Recursos y Documentación</a>
+                        </li>
+                        <li class="flex items-center gap-4 group">
+                            <span class="w-8 h-8 flex items-center justify-center rounded bg-blue-50 text-blue-600 font-bold text-xs group-hover:bg-blue-600 group-hover:text-white transition-colors">02</span>
+                            <a href="#3-paso-1-crear-3" class="text-zinc-600 hover:text-blue-600 font-medium text-sm">Configuración del Proyecto</a>
+                        </li>
+                        <li class="flex items-center gap-4 group">
+                            <span class="w-8 h-8 flex items-center justify-center rounded bg-blue-50 text-blue-600 font-bold text-xs group-hover:bg-blue-600 group-hover:text-white transition-colors">03</span>
+                            <a href="#4-paso-2-desplegar-4" class="text-zinc-600 hover:text-blue-600 font-medium text-sm">Despliegue en Marketplace</a>
+                        </li>
+                        <li class="flex items-center gap-4 group">
+                            <span class="w-8 h-8 flex items-center justify-center rounded bg-blue-50 text-blue-600 font-bold text-xs group-hover:bg-blue-600 group-hover:text-white transition-colors">04</span>
+                            <a href="#6-paso-4-instalar-6" class="text-zinc-600 hover:text-blue-600 font-medium text-sm">Seguridad SSL y HTTPS</a>
+                        </li>
+                    </ul>
+                    <div class="mt-8 pt-6 border-t border-zinc-100 flex items-center gap-2 text-xs font-semibold text-zinc-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        TIEMPO ESTIMADO: 20 MINUTOS
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="flex-grow max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <article class="prose prose-zinc prose-lg max-w-none">
+            <div class="md-verbatim-root">
+<section id="1-enlaces-oficiales-y-1" class="md-section scroll-mt-24" data-section-index="01">
+<h2 id="1-enlaces-oficiales-y-1-heading">1. Enlaces Oficiales y Recursos</h2>
+<ul>
+<li><strong>Consola de Google Cloud:</strong> <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">console.cloud.google.com</a></li>
+<li><strong>Cloud Marketplace (WordPress):</strong> <a href="https://console.cloud.google.com/marketplace/browse?q=wordpress" target="_blank" rel="noopener noreferrer">WordPress en Google Cloud Marketplace</a></li>
+<li><strong>Documentación oficial de Compute Engine:</strong> <a href="https://cloud.google.com/compute/docs" target="_blank" rel="noopener noreferrer">cloud.google.com/compute/docs</a></li>
+<li><strong>Documentación oficial de Certbot (SSL):</strong> <a href="https://certbot.eff.org/" target="_blank" rel="noopener noreferrer">certbot.eff.org</a></li>
+</ul>
+<hr>
+
+</section>
+
+<section id="2-requisitos-previos-2" class="md-section scroll-mt-24" data-section-index="02">
+<h2 id="2-requisitos-previos-2-heading">2. Requisitos Previos</h2>
+<ul>
+<li>Una <strong>cuenta de Google</strong> con la facturación activada en Google Cloud (GCP ofrece crédito gratuito para nuevos usuarios durante 90 días y un nivel <em>Always Free</em> para instancias muy pequeñas).</li>
+<li>Un <strong>nombre de dominio</strong> (ej. <code>tudominio.com</code>) con acceso a su panel de gestión de DNS (Cloudflare, Namecheap, GoDaddy, etc.).</li>
+</ul>
+<hr>
+
+</section>
+
+<section id="3-paso-1-crear-3" class="md-section scroll-mt-24" data-section-index="03">
+<h2 id="3-paso-1-crear-3-heading">3. Paso 1: Crear un Proyecto en Google Cloud</h2>
+<ol>
+<li>Inicia sesión en la <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">Consola de Google Cloud</a>.</li>
+<li>Haz clic en el selector de proyectos (arriba a la izquierda, junto al logotipo de Google Cloud) y pulsa <strong>Proyecto nuevo</strong>.</li>
+<li>Asigna un nombre (ej. <code>mi-wordpress-prod</code>) y haz clic en <strong>Crear</strong>.</li>
+<li>Asegúrate de tener seleccionado este nuevo proyecto en el menú superior.</li>
+</ol>
+<hr>
+
+</section>
+
+<section id="4-paso-2-desplegar-4" class="md-section scroll-mt-24" data-section-index="04">
+<h2 id="4-paso-2-desplegar-4-heading">4. Paso 2: Desplegar WordPress desde Cloud Marketplace</h2>
+<ol>
+<li>En el menú de navegación izquierdo, ve a <strong>Marketplace</strong>.</li>
+<li>Busca <strong><code>WordPress</code></strong> y selecciona la solución <strong>WordPress Certified by Bitnami and Automattic</strong> (es la opción estándar y más mantenida en GCP).</li>
+<li>Haz clic en <strong>Iniciar</strong> (Launch). <em>(Si es la primera vez, te pedirá habilitar las APIs de Compute Engine; acepta y espera un minuto).</em></li>
+<li>Configura los parámetros básicos de tu máquina virtual:<ul>
+<li><strong>Nombre de la implementación:</strong> <code>wordpress-1</code> (o el que prefieras).</li>
+<li><strong>Zona:</strong> Elige una cercana a tu audiencia (por ejemplo, <code>europe-southwest1-a</code> en Madrid si tu público está en España).</li>
+<li><strong>Tipo de máquina:</strong> Para un sitio pequeño o pruebas, una <strong><code>e2-micro</code></strong> o <strong><code>e2-small</code></strong> (con 2 GB de RAM) es suficiente y económica. Para sitios con tráfico, elige al menos <strong><code>e2-medium</code></strong>.</li>
+<li><strong>Disco de arranque:</strong> <code>SSD estándar</code> o <code>SSD persistente</code> de <code>20 GB</code> a <code>30 GB</code>.</li>
+<li><strong>Red / Firewall:</strong> Asegúrate de dejar marcadas las casillas:<ul>
+<li><strong>Permitir el tráfico HTTP</strong></li>
+<li><strong>Permitir el tráfico HTTPS</strong></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Haz clic en <strong>Desplegar</strong> (Deploy).</li>
+</ol>
+<p>El proceso tardará entre 2 y 5 minutos. Cuando termine, aparecerá una pantalla con los datos de acceso:</p>
+<ul>
+<li><strong>Dirección del sitio (IP pública)</strong></li>
+<li><strong>URL de administración</strong> (<code>http://TU_IP/wp-admin</code>)</li>
+<li><strong>Usuario administrador</strong> (<code>user</code>)</li>
+<li><strong>Contraseña de administrador</strong> (guárdala en un gestor de contraseñas).</li>
+</ul>
+<hr>
+
+</section>
+
+<section id="5-paso-3-reservar-5" class="md-section scroll-mt-24" data-section-index="05">
+<h2 id="5-paso-3-reservar-5-heading">5. Paso 3: Reservar una IP Estática y Conectar tu Dominio</h2>
+<p>Por defecto, la IP de tu servidor es efímera (puede cambiar si reinicias la máquina). Antes de apuntar tu dominio, conviértela en estática:</p>
+<ol>
+<li>En el menú izquierdo, ve a <strong>Red de VPC</strong> &gt; <strong>Direcciones IP</strong>.</li>
+<li>Busca la IP externa asignada a tu instancia <code>wordpress-1-vm</code>.</li>
+<li>En la columna <strong>Tipo</strong>, haz clic en <code>Efímera</code> y cámbiala a <strong>Estática</strong>.</li>
+<li>Asígnale un nombre (ej. <code>ip-wordpress-prod</code>) y pulsa <strong>Reservar</strong>.</li>
+</ol>
+<h3>Configurar los registros DNS en tu proveedor de dominio</h3>
+<p>Ve al panel DNS de tu dominio y crea estos dos registros tipo <code>A</code>:</p>
+<div class="md-table-wrap"><table>
+<thead>
+<tr>
+<th align="left">Tipo</th>
+<th align="left">Nombre / Host</th>
+<th align="left">Valor / Destino</th>
+<th align="left">TTL</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>A</code></td>
+<td align="left"><code>@</code></td>
+<td align="left"><code>TU_IP_ESTATICA</code></td>
+<td align="left">Automático / 3600</td>
+</tr>
+<tr>
+<td align="left"><code>A</code></td>
+<td align="left"><code>www</code></td>
+<td align="left"><code>TU_IP_ESTATICA</code></td>
+<td align="left">Automático / 3600</td>
+</tr>
+</tbody></table></div>
+<hr>
+
+</section>
+
+<section id="6-paso-4-instalar-6" class="md-section scroll-mt-24" data-section-index="06">
+<h2 id="6-paso-4-instalar-6-heading">6. Paso 4: Instalar el Certificado SSL (HTTPS)</h2>
+<p>Con las imágenes de Bitnami en Google Cloud, configurar un certificado SSL gratuito de <strong>Let's Encrypt</strong> es muy sencillo mediante la herramienta integrada <code>bncert-tool</code>:</p>
+<ol>
+<li>Ve a <strong>Compute Engine</strong> &gt; <strong>Instancias de VM</strong>.</li>
+<li>En la fila de tu servidor WordPress, haz clic en el botón <strong>SSH</strong> (se abrirá una terminal directamente en el navegador).</li>
+<li>Ejecuta el siguiente comando en la terminal:</li>
+</ol>
+<pre><code>sudo /opt/bitnami/bncert-tool
+</code></pre>
+<ol start="4">
+<li>Sigue el asistente interactivo en pantalla:<ul>
+<li><strong>Domain list:</strong> Escribe tu dominio y la versión con www separados por un espacio (ej. <code>tudominio.com www.tudominio.com</code>).</li>
+<li><strong>Redirección HTTP a HTTPS:</strong> Responde <code>Y</code> (Sí).</li>
+<li><strong>Redirección de no-www a www (o viceversa):</strong> Elige la que prefieras.</li>
+<li><strong>Aceptar cambios y correo electrónico:</strong> Introduce tu email para avisos de renovación y confirma con <code>Y</code>.</li>
+</ul>
+</li>
+</ol>
+<p>La herramienta instalará el certificado SSL, configurará la renovación automática y actualizará la URL de tu WordPress para que cargue de forma segura bajo <code>https://</code>.</p>
+<hr>
+
+</section>
+
+<section id="7-paso-5-primer-7" class="md-section scroll-mt-24" data-section-index="07">
+<h2 id="7-paso-5-primer-7-heading">7. Paso 5: Primer Acceso y Buenas Prácticas de Producción</h2>
+<ol>
+<li>Entra a <code>https://tudominio.com/wp-admin</code> con el usuario y la contraseña que te dio Marketplace.</li>
+<li><strong>Cambia la contraseña o crea un nuevo usuario administrador:</strong> Es recomendable no mantener el nombre de usuario genérico <code>user</code>.</li>
+<li><strong>Elimina el banner de Bitnami (opcional):</strong> En la esquina inferior derecha de la web aparece un logotipo flotante de Bitnami. Puedes ocultarlo ejecutando esto por SSH:<pre><code>sudo /opt/bitnami/apps/wordpress/bnconfig --disable_banner 1
+sudo /opt/bitnami/ctlscript.sh restart apache
+</code></pre>
+</li>
+<li><strong>Activa copias de seguridad (Snapshots):</strong> En <strong>Compute Engine</strong> &gt; <strong>Instantáneas</strong> (Snapshots), crea una programación diaria o semanal del disco de tu servidor para poder restaurarlo en minutos ante cualquier fallo.</li>
+<li><strong>Optimiza el caché y la seguridad:</strong> Instala un plugin de caché (como <em>LiteSpeed Cache</em>, <em>WP Super Cache</em> o <em>W3 Total Cache</em>) y configura <strong>Cloudflare</strong> delante de tu dominio si deseas protección adicional contra ataques y una CDN gratuita.</li>
+</ol>
+
+</section>
+</div>
+        </article>
+    </main>
+
+    <footer class="bg-zinc-900 text-zinc-400 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 pb-12 border-b border-zinc-800">
+                <div>
+                    <h4 class="text-white font-display font-bold text-lg mb-4">Tutorial WordPress GCP</h4>
+                    <p class="max-w-xs text-sm leading-relaxed">
+                        Guía técnica optimizada para el despliegue de infraestructuras escalables sobre Google Cloud Platform.
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 gap-8">
+                    <div>
+                        <h5 class="text-zinc-200 font-bold text-sm uppercase tracking-widest mb-4">Secciones</h5>
+                        <ul class="text-sm space-y-2">
+                            <li><a href="#1-enlaces-oficiales-y-1" class="hover:text-white transition-colors">Enlaces</a></li>
+                            <li><a href="#2-requisitos-previos-2" class="hover:text-white transition-colors">Requisitos</a></li>
+                            <li><a href="#6-paso-4-instalar-6" class="hover:text-white transition-colors">Seguridad</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h5 class="text-zinc-200 font-bold text-sm uppercase tracking-widest mb-4">Recursos</h5>
+                        <ul class="text-sm space-y-2">
+                            <li><a href="https://console.cloud.google.com/" class="hover:text-white transition-colors">GCP Console</a></li>
+                            <li><a href="https://certbot.eff.org/" class="hover:text-white transition-colors">Certbot</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
+                <p>© 2024 Guía de Cloud Editorial. Sin imágenes, solo rendimiento.</p>
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="flex items-center gap-2 hover:text-white transition-colors">
+                    VOLVER ARRIBA 
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+
+        // Toggle Menú Móvil
+        menuToggle.addEventListener('click', () => {
+            const isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
+            menuToggle.setAttribute('aria-expanded', !isExpanded);
+            mobileMenu.classList.toggle('hidden');
+            
+            // Cambiar icono
+            if (!isExpanded) {
+                menuIcon.setAttribute('d', 'M6 18L18 6M6 6l12 12');
+            } else {
+                menuIcon.setAttribute('d', 'M4 6h16M4 12h16M4 18h16');
+            }
+        });
+
+        // Cerrar menú al hacer click en enlace
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                menuToggle.setAttribute('aria-expanded', 'false');
+                menuIcon.setAttribute('d', 'M4 6h16M4 12h16M4 18h16');
+            });
+        });
+
+        // Resaltar enlace activo según scroll
+        const sections = document.querySelectorAll('.md-section');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active-nav');
+                if (link.getAttribute('href').includes(current)) {
+                    link.classList.add('active-nav');
+                }
+            });
+        });
+    </script>
+
+</body></html>
