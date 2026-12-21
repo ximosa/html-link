@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="handbook">
+  <title>Guía práctica sobre dominios web: funcionamiento, titularidad y prevención de pérdidas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #ffffff;
+      --surface-container-low: #f3f2f1;
+      --surface-container: #e8e7e5;
+      --surface-container-high: #dbdad9;
+
+      /* Ink */
+      --on-surface: #0b0c0c;
+      --on-surface-variant: #505a5f;
+
+      /* Rules */
+      --outline: #0b0c0c;
+      --outline-variant: #b1b4b6;
+
+      /* Accents */
+      --primary: #162e51;
+      --on-primary: #ffffff;
+      --primary-container: #d2e2f1;
+      --on-primary-container: #0c2d4a;
+      --secondary: #4c2c92;
+      --tertiary: #1a569e;
+      --error: #d4351c;
+      --on-error: #ffffff;
+
+      /* Data series, in order of use */
+      --data-1: #1a569e;
+      --data-2: #c75a0a;
+      --data-3: #28a197;
+      --data-4: #4c2c92;
+      --data-context: #b1b4b6;
+
+      /* Fonts */
+      --font-headline: 'Public Sans', sans-serif;
+      --font-body: 'Public Sans', sans-serif;
+      --font-label: 'Public Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      /* Style effects */
+      --top-index-rule: 6px solid var(--primary);
+      --inset-rule: 5px solid var(--tertiary);
+      --inset-rule-error: 5px solid var(--error);
+      --inset-rule-positive: 5px solid var(--positive);
+      --button-ground: 0 2px 0 #091526;
+      --button-ground-secondary: 0 2px 0 #858686;
+      --focus-yellow: #ffdd00;
+      --focus-ring: 3px solid var(--focus-yellow);
+      --focus-bar: inset 0 0 0 2px var(--on-surface);
+      --focus-underline: 0 -2px var(--focus-yellow), 0 4px var(--on-surface);
+
+      /* Semantic */
+      --positive: #00703c;
+      --positive-container: #e3f2eb;
+      --warning: #9a5b00;
+      --warning-container: #fef3e2;
+      --error-container: #fbeae7;
+      --focus: var(--primary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.4rem + 2.8vw, 3.375rem);
+      --headline-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.4375rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1080px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: -0.01em;
+      line-height: 1.12;
+      text-align: left;
+    }
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      max-width: 24ch;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 800;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    p {
+      margin: 0;
+      max-width: 68ch;
+    }
+    .prose-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      max-width: 68ch;
+    }
+    .lede {
+      font-size: clamp(1.1875rem, 1.08rem + 0.4vw, 1.375rem);
+      line-height: 1.48;
+      color: var(--on-surface);
+      max-width: 62ch;
+    }
+    .caption-hint {
+      font-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Links */
+    a {
+      color: var(--tertiary);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+    a:hover {
+      text-decoration-thickness: 3px;
+    }
+    a:visited {
+      color: var(--secondary);
+    }
+    a:focus-visible {
+      outline: none;
+      background: var(--focus-yellow);
+      color: var(--on-surface);
+      text-decoration: none;
+      box-shadow: var(--focus-underline);
+    }
+
+    /* Treatment 1: Heavy top index rule & square step badges */
+    .index-header {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--on-surface);
+      padding: var(--space-sm) 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .hero-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .step-heading {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 800;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    /* Treatment 2: Inset blue rule & key figures */
+    .inset {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .inset--plain {
+      border-left: var(--inset-rule);
+      background: var(--background);
+      padding: var(--space-sm) 0 var(--space-sm) var(--space-lg);
+    }
+    .inset--error {
+      border-left: var(--inset-rule-error);
+      background: var(--background);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .inset--positive {
+      border-left: var(--inset-rule-positive);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .figures-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .figure-panel {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .figure-label {
+      font-size: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
+      color: var(--on-surface-variant);
+      font-weight: 700;
+    }
+    .figure-value {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      line-height: 1.08;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .figure-desc {
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      line-height: 1.4;
+    }
+
+    /* Summary lists & Tables */
+    .summary-list {
+      border-top: 1px solid var(--outline-variant);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .summary-row {
+      display: grid;
+      grid-template-columns: minmax(140px, 240px) minmax(0, 1fr);
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      align-items: baseline;
+    }
+    .summary-key {
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .summary-val {
+      color: var(--on-surface);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--outline-variant);
+      max-width: 68ch;
+    }
+    .toc-item {
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .toc-link {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      min-height: 44px;
+      font-weight: 700;
+    }
+    .toc-num {
+      font-weight: 800;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.975rem;
+    }
+    table.data-table th {
+      font-weight: 700;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: 2px solid var(--on-surface);
+      vertical-align: bottom;
+    }
+    table.data-table td {
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    table.data-table td.num,
+    table.data-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Status tags (square, pale blue fill, dark blue uppercase 700 label) */
+    .status-tag {
+      display: inline-block;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      line-height: 1.2;
+    }
+    .status-tag--positive {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .status-tag--warning {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+    .status-tag--error {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Treatment 3: Grounded action buttons */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 1rem;
+      line-height: 1.2;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 0;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      box-shadow: var(--button-ground);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+    .button:hover {
+      background: var(--on-primary-container);
+    }
+    .button:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .button--secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--button-ground-secondary);
+    }
+    .button--secondary:hover {
+      background: var(--surface-container-high);
+    }
+    .button--secondary[aria-pressed="true"] {
+      background: var(--on-surface);
+      color: var(--on-primary);
+      box-shadow: var(--button-ground);
+    }
+    .button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    button:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Section wrapper */
+    .guide-section {
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      border-bottom: 1px solid var(--outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .guide-section:last-of-type {
+      border-bottom: none;
+    }
+
+    /* Interactive modules */
+    .module-box {
+      border-top: 2px solid var(--on-surface);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .module-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Section 1: URL Dissector */
+    .url-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-left: var(--inset-rule);
+    }
+    .url-seg {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: clamp(1rem, 0.92rem + 0.35vw, 1.25rem);
+      padding: var(--space-sm) var(--space-sm);
+      min-height: 44px;
+      border: 2px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .url-seg:hover {
+      background: var(--primary-container);
+    }
+    .url-seg[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .url-detail {
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+      border-left: var(--inset-rule);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Section 2: DNS Stepper + SVG Schematic */
+    .dns-layout {
+      container-type: inline-size;
+    }
+    .dns-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    @container (max-width: 720px) {
+      .dns-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .dns-steps-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .dns-step-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 2px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    .dns-step-btn:hover {
+      background: var(--surface-container-low);
+    }
+    .dns-step-btn[aria-current="step"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .dns-svg-wrap {
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-left: var(--inset-rule);
+      min-height: 250px;
+    }
+    .dns-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Section 3: Form / Domain Name Tester & TLD Filter */
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1 1 260px;
+      max-width: 420px;
+    }
+    .field-group--error {
+      border-left: var(--inset-rule-error);
+      padding-left: var(--space-md);
+    }
+    .field-label {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--on-surface);
+    }
+    .field-hint {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+    }
+    .field-error-msg {
+      font-weight: 700;
+      color: var(--error);
+      font-size: 0.9375rem;
+    }
+    .text-input,
+    .select-input {
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--on-surface);
+      background: var(--background);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      width: 100%;
+    }
+    .select-input {
+      padding-right: var(--space-xl);
+    }
+
+    .checks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Section 4: Ownership toggle & Delegation */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Section 5: ICANN Scenarios */
+    .scenario-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .scenario-btn {
+      width: 100%;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 0;
+      border-left: 5px solid var(--outline-variant);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .scenario-btn:hover {
+      background: var(--surface-container);
+    }
+    .scenario-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-left-color: var(--primary);
+    }
+
+    /* Section 6: Audit Checklist */
+    .audit-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .checklist-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .check-box {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      margin: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .check-label {
+      cursor: pointer;
+      font-weight: 400;
+      line-height: 1.4;
+      flex: 1;
+    }
+    .check-label strong {
+      font-weight: 700;
+    }
+    .audit-score-panel {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--surface-container-high);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .inline-msg {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--positive);
+    }
+
+    /* Inline code token */
+    .code-token {
+      font-family: var(--font-label);
+      font-weight: 700;
+      background: var(--surface-container-low);
+      padding: 0.1rem 0.35rem;
+      border: 1px solid var(--outline-variant);
+      font-size: 0.94em;
+    }
+
+    /* Details / progressive disclosure */
+    details.handbook-details {
+      border-left: var(--inset-rule);
+      padding: var(--space-xs) 0 var(--space-xs) var(--space-md);
+      margin-top: var(--space-xs);
+    }
+    details.handbook-details summary {
+      font-weight: 700;
+      color: var(--tertiary);
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    details.handbook-details[open] summary {
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Footer */
+    .sources-footer {
+      border-top: 2px solid var(--on-surface);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .summary-row {
+        grid-template-columns: 1fr;
+        gap: var(--space-xs);
+      }
+      .audit-layout {
+        grid-template-columns: 1fr;
+      }
+      .step-heading {
+        gap: var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header class="hero-block">
+      <div class="index-header">
+        <span>Guía de referencia · Dominios web</span>
+        <span>DNS, titularidad y prevención</span>
+      </div>
+
+      <h1>Un dominio no se compra para siempre: se alquila, dirige el tráfico y debe estar a tu nombre</h1>
+
+      <p class="lede">
+        Quien registra un dominio adquiere el derecho a usarlo, renovarlo y transferirlo, pero la ICANN no puede devolver un nombre perdido por impago, olvido o registro a nombre de un tercero. Entender cómo funciona un dominio, separarlo del alojamiento y conservar su titularidad evita perder la web, el correo y la identidad digital de un proyecto.
+      </p>
+
+      <div class="figures-grid" aria-label="Cifras clave sobre dominios">
+        <div class="figure-panel">
+          <span class="figure-label">Coste habitual de renovación</span>
+          <span class="figure-value">8–15 € / año</span>
+          <span class="figure-desc">Rango anual aproximado para extensiones comunes como .com o .es (Raiola Networks).</span>
+        </div>
+        <div class="figure-panel">
+          <span class="figure-label">Propagación de cambios DNS</span>
+          <span class="figure-value">24–48 horas</span>
+          <span class="figure-desc">Activación casi inmediata tras el registro; los cambios DNS tardan hasta dos días en propagarse.</span>
+        </div>
+        <div class="figure-panel">
+          <span class="figure-label">Plazo de verificación WHOIS</span>
+          <span class="figure-value">15 días</span>
+          <span class="figure-desc">Límite del acuerdo RAA 2013 de la ICANN antes de suspender o bloquear un dominio por falta de respuesta.</span>
+        </div>
+      </div>
+
+      <nav aria-label="Índice de la guía">
+        <ol class="toc-list">
+          <li class="toc-item"><a class="toc-link" href="#sec-1"><span class="toc-num">01</span><span>Dominio, hosting, página web y URL: cuatro piezas distintas</span></a></li>
+          <li class="toc-item"><a class="toc-link" href="#sec-2"><span class="toc-num">02</span><span>Cómo resuelve el sistema DNS una dirección en milisegundos</span></a></li>
+          <li class="toc-item"><a class="toc-link" href="#sec-3"><span class="toc-num">03</span><span>Extensiones, normas de los .es y registro paso a paso</span></a></li>
+          <li class="toc-item"><a class="toc-link" href="#sec-4"><span class="toc-num">04</span><span>Titularidad frente a acceso técnico: cómo delegar sin ceder el control</span></a></li>
+          <li class="toc-item"><a class="toc-link" href="#sec-5"><span class="toc-num">05</span><span>Escenarios de pérdida de dominio y qué puede hacer la ICANN</span></a></li>
+          <li class="toc-item"><a class="toc-link" href="#sec-6"><span class="toc-num">06</span><span>Auditoría práctica: comprueba si tu web está bajo tu control</span></a></li>
+        </ol>
+      </nav>
+    </header>
+
+    <main>
+      <!-- SECCIÓN 1 -->
+      <section class="guide-section" id="sec-1">
+        <div class="step-heading">
+          <span class="step-badge" aria-hidden="true">1</span>
+          <h2>Dominio, hosting, página web y URL: cuatro piezas que no debes confundir</h2>
+        </div>
+
+        <div class="prose-stack">
+          <p>
+            Internet funciona con números, no con palabras. Cada servidor conectado a la red utiliza una dirección IP numérica —como <span class="code-token">142.250.185.78</span> o <span class="code-token">172.217.160.142</span>— difícil de recordar. Un <strong>nombre de dominio</strong> traduce esa secuencia en una dirección única y legible para las personas, como <span class="code-token">tuempresa.com</span>.
+          </p>
+          <p>
+            El error más frecuente al lanzar un proyecto es tratar dominio, alojamiento y página web como si fueran un mismo producto indivisible. Cada uno cumple una función distinta y tiene reglas de propiedad diferentes: si un edificio es tu sitio web, el dominio es la dirección postal, el hosting es la parcela donde se almacenan archivos y bases de datos, y la página web son los contenidos visibles (textos, imágenes, menús y formularios). Además, un dominio no es una compra definitiva, sino un <strong>alquiler renovable</strong> periódicamente.
+          </p>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Elemento</th>
+                <th>Analogía física</th>
+                <th>Qué contiene o hace</th>
+                <th>¿Se puede contratar o cambiar por separado?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Dominio</strong></td>
+                <td>Dirección postal</td>
+                <td>Identificador único legible; dirige al navegador y habilita correos como <span class="code-token">info@tudominio.com</span>.</td>
+                <td>Sí. Es tu activo de marca; conviene que esté siempre a tu nombre y renovado a tiempo.</td>
+              </tr>
+              <tr>
+                <td><strong>Hosting</strong></td>
+                <td>Terreno o local</td>
+                <td>Servidor donde viven archivos, imágenes, bases de datos y aplicaciones web.</td>
+                <td>Sí. Puede migrarse a otro proveedor en minutos sin perder la dirección del dominio.</td>
+              </tr>
+              <tr>
+                <td><strong>Página web</strong></td>
+                <td>Piso y mobiliario</td>
+                <td>Textos, diseño, código, plantillas y recursos que ven los visitantes.</td>
+                <td>Combina elementos del cliente, código cedido y licencias de terceros (plugins, tipografías).</td>
+              </tr>
+              <tr>
+                <td><strong>URL</strong></td>
+                <td>Dirección con planta y puerta</td>
+                <td>Ruta completa de un recurso concreto dentro del sitio (protocolo, dominio y ruta).</td>
+                <td>Una misma web bajo un dominio principal puede contener cientos o miles de URL distintas.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="module-box">
+          <div class="module-header">
+            <h3>Anatomía interactiva de una dirección web</h3>
+            <p class="caption-hint">Selecciona cada segmento de esta dirección de ejemplo para ver su nombre técnico, qué controla y qué errores conviene evitar al configurarlo.</p>
+          </div>
+
+          <div class="url-bar" role="group" aria-label="Segmentos de la URL">
+            <button type="button" class="url-seg" data-seg="protocol" aria-pressed="true" onclick="selectUrlSegment('protocol')">https://</button>
+            <button type="button" class="url-seg" data-seg="sub" aria-pressed="false" onclick="selectUrlSegment('sub')">blog.</button>
+            <button type="button" class="url-seg" data-seg="sld" aria-pressed="false" onclick="selectUrlSegment('sld')">example</button>
+            <button type="button" class="url-seg" data-seg="tld" aria-pressed="false" onclick="selectUrlSegment('tld')">.com</button>
+            <button type="button" class="url-seg" data-seg="path" aria-pressed="false" onclick="selectUrlSegment('path')">/productos/dominios</button>
+          </div>
+
+          <div class="url-detail" id="url-detail-box" aria-live="polite">
+            <span class="status-tag" id="url-seg-tag">Parte de la URL</span>
+            <h4 id="url-seg-title">Protocolo (HTTPS)</h4>
+            <p id="url-seg-desc">Indica cómo se comunican el navegador y el servidor. Forma parte de la URL completa, pero no es el dominio. El certificado SSL cifra la conexión bajo este protocolo.</p>
+            <p class="caption-hint" id="url-seg-tip">Referencia práctica: el dominio en este ejemplo es únicamente «example.com»; todo lo demás pertenece a la URL.</p>
+          </div>
+
+          <details class="handbook-details">
+            <summary>¿Qué ocurre con los dominios con tildes, eñes o alfabetos no latinos (IDN)?</summary>
+            <div class="prose-stack">
+              <p>
+                Según la ICANN, los Nombres de Dominio Internacionalizados (IDN) permiten caracteres con signos diacríticos o escrituras como el árabe, chino o devanagari. Como el protocolo DNS almacena únicamente letras latinas básicas (<span class="code-token">a–z</span>), dígitos (<span class="code-token">0–9</span>) y guiones (<span class="code-token">-</span>), la forma Unicode visible para el usuario (<strong>U-label</strong>) se codifica en ASCII compatible (ACE) como una <strong>A-label</strong> que empieza por <span class="code-token">xn--</span> (por ejemplo, la palabra hindi <span class="code-token">परीका</span> se convierte en <span class="code-token">xn--11b5bs1di</span>).
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 2 -->
+      <section class="guide-section" id="sec-2">
+        <div class="step-heading">
+          <span class="step-badge" aria-hidden="true">2</span>
+          <h2>Cómo resuelve el sistema DNS una dirección en milisegundos</h2>
+        </div>
+
+        <div class="prose-stack">
+          <p>
+            El dominio no contiene la página web: únicamente indica dónde está alojada. Quien hace posible esa traducción automática es el <strong>Sistema de Nombres de Dominio (DNS)</strong>, una agenda global que empareja cada nombre legible con la dirección IP del servidor correspondiente.
+          </p>
+          <p>
+            Además de señalar dónde vive la web, la zona DNS gobierna servicios críticos del negocio: las entradas <strong>MX</strong> dirigen el correo electrónico corporativo, los registros <strong>TXT o SPF</strong> verifican la identidad del dominio ante servicios externos y evitan suplantaciones, y los registros de subdominio o redirección envían el tráfico hacia áreas concretas (<span class="code-token">tienda.</span> o <span class="code-token">soporte.</span>).
+          </p>
+        </div>
+
+        <div class="module-box dns-layout">
+          <div class="module-header">
+            <h3>Recorrido paso a paso de una consulta DNS</h3>
+            <p class="caption-hint">Avanza por las 6 fases desde que el usuario escribe la dirección hasta que se carga la página, o consulta los registros DNS clave.</p>
+          </div>
+
+          <div class="dns-steps-nav" role="group" aria-label="Pasos de resolución DNS">
+            <button type="button" class="dns-step-btn" data-dns-step="1" aria-current="step" onclick="setDnsStep(1)">1. Navegador</button>
+            <button type="button" class="dns-step-btn" data-dns-step="2" onclick="setDnsStep(2)">2. Consulta DNS</button>
+            <button type="button" class="dns-step-btn" data-dns-step="3" onclick="setDnsStep(3)">3. Respuesta IP</button>
+            <button type="button" class="dns-step-btn" data-dns-step="4" onclick="setDnsStep(4)">4. Conexión</button>
+            <button type="button" class="dns-step-btn" data-dns-step="5" onclick="setDnsStep(5)">5. Envío</button>
+            <button type="button" class="dns-step-btn" data-dns-step="6" onclick="setDnsStep(6)">6. Carga</button>
+          </div>
+
+          <div class="dns-grid">
+            <div class="dns-svg-wrap">
+              <svg class="dns-svg" viewBox="0 0 560 250" role="img" aria-labelledby="dns-svg-title" xmlns="http://www.w3.org/2000/svg">
+                <title id="dns-svg-title">Esquema de resolución DNS en seis pasos</title>
+                <!-- Connections -->
+                <line x1="150" y1="75" x2="215" y2="75" stroke="var(--outline-variant)" stroke-width="3" id="dns-line-1" />
+                <line x1="345" y1="75" x2="410" y2="75" stroke="var(--outline-variant)" stroke-width="3" id="dns-line-2" />
+                <line x1="480" y1="115" x2="480" y2="155" stroke="var(--outline-variant)" stroke-width="3" id="dns-line-3" />
+                <line x1="410" y1="190" x2="150" y2="190" stroke="var(--outline-variant)" stroke-width="3" id="dns-line-4" />
+                <line x1="85" y1="155" x2="85" y2="115" stroke="var(--outline-variant)" stroke-width="3" id="dns-line-5" />
+
+                <!-- Node 1: Navegador -->
+                <rect x="20" y="35" width="130" height="80" fill="var(--background)" stroke="var(--primary)" stroke-width="3" id="dns-node-browser" />
+                <text x="32" y="60" font-family="Public Sans, sans-serif" font-size="13" font-weight="800" fill="var(--on-surface)">NAVEGADOR</text>
+                <text x="32" y="80" font-family="Public Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">tuempresa.es</text>
+                <text x="32" y="100" font-family="Public Sans, sans-serif" font-size="11" font-weight="700" fill="var(--tertiary)" id="dns-badge-browser">PASO 1</text>
+
+                <!-- Node 2: DNS -->
+                <rect x="215" y="35" width="130" height="80" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="2" id="dns-node-dns" />
+                <text x="227" y="60" font-family="Public Sans, sans-serif" font-size="13" font-weight="800" fill="var(--on-surface)">SISTEMA DNS</text>
+                <text x="227" y="80" font-family="Public Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">Agenda de red</text>
+                <text x="227" y="100" font-family="Public Sans, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface-variant)" id="dns-badge-dns">PASOS 2–3</text>
+
+                <!-- Node 3: IP -->
+                <rect x="410" y="35" width="130" height="80" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="2" id="dns-node-ip" />
+                <text x="422" y="60" font-family="Public Sans, sans-serif" font-size="13" font-weight="800" fill="var(--on-surface)">DIRECCIÓN IP</text>
+                <text x="422" y="80" font-family="Public Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">142.250.185.78</text>
+                <text x="422" y="100" font-family="Public Sans, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface-variant)" id="dns-badge-ip">TRADUCCIÓN</text>
+
+                <!-- Node 4: Hosting -->
+                <rect x="410" y="155" width="130" height="72" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="2" id="dns-node-host" />
+                <text x="422" y="180" font-family="Public Sans, sans-serif" font-size="13" font-weight="800" fill="var(--on-surface)">SERVIDOR HOSTING</text>
+                <text x="422" y="200" font-family="Public Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">Archivos y BBDD</text>
+                <text x="422" y="216" font-family="Public Sans, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface-variant)" id="dns-badge-host">PASOS 4–5</text>
+
+                <!-- Node 5: Web cargada -->
+                <rect x="20" y="155" width="130" height="72" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="2" id="dns-node-render" />
+                <text x="32" y="180" font-family="Public Sans, sans-serif" font-size="13" font-weight="800" fill="var(--on-surface)">PÁGINA CARGADA</text>
+                <text x="32" y="200" font-family="Public Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">Web visible</text>
+                <text x="32" y="216" font-family="Public Sans, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface-variant)" id="dns-badge-render">PASO 6</text>
+              </svg>
+            </div>
+
+            <div class="inset" id="dns-step-panel" aria-live="polite">
+              <span class="status-tag" id="dns-step-tag">Paso 1 de 6</span>
+              <h4 id="dns-step-title" style="margin-top: var(--space-sm);">Escribes un dominio en el navegador</h4>
+              <p id="dns-step-desc" style="margin-top: var(--space-sm);">El usuario introduce un nombre legible como «tuempresa.es». El navegador todavía no sabe en qué ordenador del mundo están guardados los archivos de ese sitio.</p>
+              <div class="button-row" style="margin-top: var(--space-md);">
+                <button type="button" class="button button--secondary" id="dns-prev-btn" onclick="moveDnsStep(-1)" disabled>Anterior</button>
+                <button type="button" class="button" id="dns-next-btn" onclick="moveDnsStep(1)">Siguiente paso</button>
+              </div>
+            </div>
+          </div>
+
+          <details class="handbook-details">
+            <summary>Qué controlan los registros DNS más allá de la página web</summary>
+            <dl class="summary-list">
+              <div class="summary-row">
+                <dt class="summary-key">Nameservers (NS)</dt>
+                <dd class="summary-val">Indican qué servidor gestiona la zona DNS completa del dominio. Si cambian sin tu permiso, pierdes el control técnico.</dd>
+              </div>
+              <div class="summary-row">
+                <dt class="summary-key">Entradas MX</dt>
+                <dd class="summary-val">Enrutan el correo corporativo (<span class="code-token">info@tudominio.com</span>). Un error o pérdida del dominio interrumpe de inmediato la recepción de emails.</dd>
+              </div>
+              <div class="summary-row">
+                <dt class="summary-key">Registros TXT / SPF</dt>
+                <dd class="summary-val">Aportan verificación ante herramientas externas (como Search Console) y protegen los envíos de correo frente a suplantación.</dd>
+              </div>
+              <div class="summary-row">
+                <dt class="summary-key">Subdominios y redirecciones</dt>
+                <dd class="summary-val">Separan entornos (<span class="code-token">blog.</span>, <span class="code-token">tienda.</span>, <span class="code-token">dev.</span>) o redirigen variantes compradas para proteger la marca hacia el dominio principal.</dd>
+              </div>
+            </dl>
+          </details>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 3 -->
+      <section class="guide-section" id="sec-3">
+        <div class="step-heading">
+          <span class="step-badge" aria-hidden="true">3</span>
+          <h2>Tipos de extensiones, reglas de los .es y registro paso a paso</h2>
+        </div>
+
+        <div class="prose-stack">
+          <p>
+            La parte final del dominio, llamada <strong>TLD (Top-Level Domain)</strong>, comunica ubicación, naturaleza del proyecto y credibilidad. Los dominios genéricos internacionales están supervisados por la <strong>ICANN</strong>, mientras que en España el dominio geográfico <span class="code-token">.es</span> está gestionado por <strong>Red.es</strong> a través de Dominios.es, entidad dependiente del Ministerio para la Transformación Digital.
+          </p>
+          <p>
+            Elegir mal la extensión o depender de un subdominio gratuito (como <span class="code-token">tunegocio.wordpress.com</span> o <span class="code-token">tunegocio.wixsite.com</span>) resta confianza profesional y dificulta el crecimiento futuro. Siempre que sea viable, los especialistas recomiendan registrar el <span class="code-token">.com</span> y el <span class="code-token">.es</span> (así como variantes propensas a errores tipográficos) y redirigirlas al dominio principal para proteger la marca.
+          </p>
+        </div>
+
+        <div class="module-box">
+          <div class="module-header">
+            <h3>Clasificación de extensiones y requisitos de solicitud</h3>
+            <p class="caption-hint">Filtra por familia de dominio para comparar su uso habitual, quién lo regula y qué requisitos aplica Dominios.es.</p>
+          </div>
+
+          <div class="button-row" role="group" aria-label="Filtrar tipos de dominio">
+            <button type="button" class="button button--secondary" data-tld-filter="all" aria-pressed="true" onclick="filterTlds('all')">Todos</button>
+            <button type="button" class="button button--secondary" data-tld-filter="gtld" aria-pressed="false" onclick="filterTlds('gtld')">Genéricos (gTLD / sTLD)</button>
+            <button type="button" class="button button--secondary" data-tld-filter="es" aria-pressed="false" onclick="filterTlds('es')">Dominios .es (Red.es)</button>
+            <button type="button" class="button button--secondary" data-tld-filter="ntld" aria-pressed="false" onclick="filterTlds('ntld')">Nuevas extensiones (nTLD)</button>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Extensión</th>
+                  <th>Categoría</th>
+                  <th>Para quién está pensada</th>
+                  <th>Reglas o verificación</th>
+                </tr>
+              </thead>
+              <tbody id="tld-table-body">
+                <tr data-cat="gtld">
+                  <td><strong>.com / .net / .org</strong></td>
+                  <td>gTLD</td>
+                  <td>Uso comercial general (.com, la opción más reconocida), redes y tecnología (.net) u organizaciones sin ánimo de lucro (.org).</td>
+                  <td>Registro abierto bajo supervisión contractual de la ICANN.</td>
+                </tr>
+                <tr data-cat="gtld">
+                  <td><strong>.gov / .edu / .mil</strong></td>
+                  <td>sTLD</td>
+                  <td>Entidades gubernamentales, instituciones educativas u organismos militares (principalmente EE. UU.).</td>
+                  <td>Restringidos; requieren cumplir requisitos institucionales específicos.</td>
+                </tr>
+                <tr data-cat="es">
+                  <td><strong>.es</strong></td>
+                  <td>ccTLD (Automático)</td>
+                  <td>Identificar nombres, empresas o proyectos con vínculo con España.</td>
+                  <td>Asignación automática para personas físicas o entidades privadas.</td>
+                </tr>
+                <tr data-cat="es">
+                  <td><strong>.com.es / .nom.es / .org.es</strong></td>
+                  <td>3.er nivel .es (Automático)</td>
+                  <td>Alternativas económicas (.com.es), nombres de personas físicas (.nom.es) o colectivos sin ánimo de lucro (.org.es).</td>
+                  <td>Asignación automática manteniendo vínculos con España.</td>
+                </tr>
+                <tr data-cat="es">
+                  <td><strong>.edu.es / .gob.es</strong></td>
+                  <td>3.er nivel .es (Verificación)</td>
+                  <td>Enseñanza e investigación en España (.edu.es) y organismos públicos e instituciones gubernamentales (.gob.es).</td>
+                  <td><span class="status-tag status-tag--warning">Verificación previa: 1 día laborable</span></td>
+                </tr>
+                <tr data-cat="ntld">
+                  <td><strong>.shop / .blog / .tech / .agency</strong></td>
+                  <td>nTLD</td>
+                  <td>Diferenciación sectorial o disponibilidad cuando el .com está ocupado.</td>
+                  <td>Menor reconocimiento entre usuarios no técnicos; pueden generar desconfianza inicial.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="module-box">
+          <div class="module-header">
+            <h3>Comprobador de criterios de un buen nombre de dominio</h3>
+            <p class="caption-hint">Escribe una idea de dominio (con o sin extensión) para evaluarla frente a las normas de sintaxis y recomendaciones prácticas de las fuentes.</p>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group" id="domain-test-group">
+              <label class="field-label" for="domain-test-input">Nombre de dominio propuesto</label>
+              <span class="field-hint">Ejemplo: <span class="code-token">tallercentral.es</span> o <span class="code-token">reformas-2026.com</span></span>
+              <input type="text" class="text-input" id="domain-test-input" value="tallercentral.es" oninput="evaluateDomainIdea(this.value)">
+            </div>
+            <button type="button" class="button button--secondary" onclick="loadDomainExample('diseno-webs-2026.com')">Probar ejemplo con errores</button>
+            <button type="button" class="button button--secondary" onclick="loadDomainExample('tunegocio.wordpress.com')">Probar subdominio gratuito</button>
+          </div>
+
+          <div class="checks-grid" id="domain-eval-output" aria-live="polite"></div>
+
+          <details class="handbook-details">
+            <summary>¿Registrar un .es mediante Agente Registrador Acreditado o directamente en Dominios.es?</summary>
+            <dl class="summary-list">
+              <div class="summary-row">
+                <dt class="summary-key">Agente Registrador Acreditado (Recomendado)</dt>
+                <dd class="summary-val">Ofrece precios más competitivos, tramita las gestiones ante Dominios.es y añade servicios de valor (gestión DNS, correo, SSL y soporte).</dd>
+              </div>
+              <div class="summary-row">
+                <dt class="summary-key">Registro directo en Dominios.es</dt>
+                <dd class="summary-val">Se realiza desde el Área de Usuarios, pero cubre únicamente el registro del nombre sin servicios añadidos y a un precio superior.</dd>
+              </div>
+              <div class="summary-row">
+                <dt class="summary-key">Reglas previas de Dominios.es</dt>
+                <dd class="summary-val">Además de estar libre, el nombre debe cumplir las normas de sintaxis y no figurar en la lista de términos prohibidos ni en la de términos reservados.</dd>
+              </div>
+            </dl>
+          </details>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 4 -->
+      <section class="guide-section" id="sec-4">
+        <div class="step-heading">
+          <span class="step-badge" aria-hidden="true">4</span>
+          <h2>Titularidad legal frente a acceso técnico: cómo delegar sin ceder tu marca</h2>
+        </div>
+
+        <div class="prose-stack">
+          <p>
+            Muchos negocios descubren demasiado tarde que su dominio figura registrado a nombre de la agencia o del desarrollador que creó su primera página web. Aunque esa práctica se deba a comodidad administrativa, tiene consecuencias graves: ante el registrador, el propietario legal es quien aparece como titular en la cuenta que contrató el dominio, y <strong>pagar las facturas anuales de mantenimiento no cambia automáticamente ese dato</strong>.
+          </p>
+          <p>
+            Al mismo tiempo, conviene distinguir entre el dominio, el hosting y la propia página web. Una contraseña de administrador en WordPress permite editar contenidos, pero no otorga propiedad jurídica sobre el diseño o el código. En España, la Ley de Propiedad Intelectual (artículos 43 y 45) limita las cesiones a los derechos y modalidades expresamente pactados y exige que se formalicen por escrito. Por ello, es necesario separar tres planos: <strong>titularidad</strong>, <strong>licencia de uso</strong> y <strong>acceso técnico</strong>.
+          </p>
+        </div>
+
+        <div class="module-box">
+          <div class="module-header">
+            <h3>Comparador de escenarios de contratación</h3>
+            <p class="caption-hint">Cambia entre los dos modelos habituales para ver cómo afecta cada uno al control legal, los DNS, el hosting y un futuro cambio de proveedor.</p>
+          </div>
+
+          <div class="button-row" role="group" aria-label="Escenario de titularidad">
+            <button type="button" class="button button--secondary" id="btn-scen-agency" aria-pressed="false" onclick="setOwnershipScenario('agency')">Situación 1: Registrado a nombre de la agencia</button>
+            <button type="button" class="button button--secondary" id="btn-scen-owner" aria-pressed="true" onclick="setOwnershipScenario('owner')">Situación 2: Registrado a tu nombre (con delegado)</button>
+          </div>
+
+          <div class="inset" id="ownership-panel" aria-live="polite">
+            <span class="status-tag status-tag--positive" id="own-tag">Autonomía digital garantizada</span>
+            <h4 id="own-title" style="margin-top: var(--space-sm);">Control directo del negocio y permisos revocables</h4>
+            <dl class="summary-list" style="margin-top: var(--space-md);" id="own-rows"></dl>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="inset--plain">
+            <h3>Protocolo en 3 pasos para delegar sin entregar tu dominio</h3>
+            <ol style="padding-left: 1.25rem; margin: var(--space-md) 0 0 0; display: flex; flex-direction: column; gap: var(--space-sm);">
+              <li><strong>Compra el dominio tú mismo:</strong> regístralo en el proveedor elegido usando los datos fiscales del negocio, un correo corporativo accesible (nunca la cuenta personal de un empleado) y tu método de pago.</li>
+              <li><strong>Asigna acceso de colaborador o delegado:</strong> invita al diseñador o agencia con permisos técnicos (gestión de zona DNS), sin entregar acceso a tus tarjetas ni a la transferencia del dominio.</li>
+              <li><strong>Comparte solo los Nameservers:</strong> si el registrador no dispone de rol de colaborador, pide al desarrollador los Nameservers de su hosting e introdúcelos tú mismo en el panel.</li>
+            </ol>
+          </div>
+
+          <div class="inset">
+            <h3>7 puntos que debe concretar cualquier contrato o presupuesto web</h3>
+            <ol style="padding-left: 1.25rem; margin: var(--space-md) 0 0 0; display: flex; flex-direction: column; gap: var(--space-xs); font-size: 0.975rem;">
+              <li>Quién figurará como titular del dominio y qué correo recibirá los avisos.</li>
+              <li>Quién contrata y renueva hosting, correo y licencias.</li>
+              <li>Qué cuentas clave (Analytics, Search Console, pagos, Perfil de Empresa) se crean bajo la organización del negocio.</li>
+              <li>Qué accesos recibirá cada parte durante y después del proyecto.</li>
+              <li>Qué derechos de uso, modificación y reutilización se ceden sobre textos, diseño y código específico.</li>
+              <li>Qué recursos de terceros (plantillas, plugins, tipografías) tienen licencias propias no transferibles.</li>
+              <li>Qué copia o exportación completa se entrega si finaliza la relación.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 5 -->
+      <section class="guide-section" id="sec-5">
+        <div class="step-heading">
+          <span class="step-badge" aria-hidden="true">5</span>
+          <h2>Pérdida de dominios: qué puede hacer la ICANN y cómo actuar en cada escenario</h2>
+        </div>
+
+        <div class="prose-stack">
+          <p>
+            Cuando el titular pierde los derechos de uso, renovación o transferencia —o cuando otra persona registra el nombre—, la primera reacción suele ser acudir a la <strong>ICANN</strong>. Sin embargo, la ICANN advierte de forma explícita que <strong>no tiene la capacidad ni la autoridad para transferir o devolver un nombre de dominio a nadie</strong>, ni para modificar datos en WHOIS o investigar delitos.
+          </p>
+          <p>
+            Su autoridad es estrictamente contractual y se limita al Acuerdo de Acreditación de Registradores (RAA), a los Acuerdos de Registro (RA) y a sus Políticas de Consenso. La vía de recuperación depende por completo del escenario exacto en el que se haya perdido el dominio.
+          </p>
+        </div>
+
+        <div class="module-box">
+          <div class="module-header">
+            <h3>Diagnosticador de escenarios según la ICANN</h3>
+            <p class="caption-hint">Selecciona la situación que describe lo ocurrido para conocer las obligaciones contractuales aplicables y los pasos recomendados.</p>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="scenario-list" role="group" aria-label="Escenarios de pérdida de dominio">
+              <button type="button" class="scenario-btn" data-loss="expired" aria-pressed="true" onclick="selectLossScenario('expired')"><span>1. Ha vencido y nadie más lo ha registrado</span><span>→</span></button>
+              <button type="button" class="scenario-btn" data-loss="transferred" aria-pressed="false" onclick="selectLossScenario('transferred')"><span>2. Transferido a otro registrador sin permiso</span><span>→</span></button>
+              <button type="button" class="scenario-btn" data-loss="whois" aria-pressed="false" onclick="selectLossScenario('whois')"><span>3. Información de WHOIS modificada sin permiso</span><span>→</span></button>
+              <button type="button" class="scenario-btn" data-loss="deleted" aria-pressed="false" onclick="selectLossScenario('deleted')"><span>4. Eliminado, cancelado o rescindido</span><span>→</span></button>
+              <button type="button" class="scenario-btn" data-loss="suspended" aria-pressed="false" onclick="selectLossScenario('suspended')"><span>5. Suspendido por no responder a consulta WHOIS</span><span>→</span></button>
+              <button type="button" class="scenario-btn" data-loss="registered" aria-pressed="false" onclick="selectLossScenario('registered')"><span>6. Ahora está registrado a nombre de otra persona</span><span>→</span></button>
+            </div>
+
+            <div class="inset" id="loss-detail-panel" aria-live="polite">
+              <span class="status-tag" id="loss-tag">Renovación / Redención</span>
+              <h4 id="loss-title" style="margin-top: var(--space-sm);">El dominio ha vencido y sigue libre de terceros</h4>
+              <p id="loss-action" style="margin-top: var(--space-sm);"></p>
+              <p class="caption-hint" id="loss-limit" style="margin-top: var(--space-sm);"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 6 -->
+      <section class="guide-section" id="sec-6">
+        <div class="step-heading">
+          <span class="step-badge" aria-hidden="true">6</span>
+          <h2>Auditoría práctica: comprueba si tu dominio y tu web están bajo tu control</h2>
+        </div>
+
+        <div class="prose-stack">
+          <p>
+            No esperes a una migración urgente o a un impago accidental para descubrir quién posee las llaves de tu presencia digital. Marca los puntos que ya cumples con certeza para evaluar tu nivel de autonomía actual e identificar qué correcciones debes priorizar.
+          </p>
+        </div>
+
+        <div class="audit-layout">
+          <div>
+            <div class="checklist-group">
+              <h3>Dominio y registrador</h3>
+              <div class="check-item">
+                <input type="checkbox" class="check-box" id="chk-0" onchange="toggleAuditCheck(0)">
+                <label class="check-label" for="chk-0"><strong>Titular legal correcto:</strong> el dominio figura a nombre de mi empresa o mío propio (no de la agencia ni de un antiguo empleado).</label>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" class="check-box" id="chk-1" onchange="toggleAuditCheck(1)">
+                <label class="check-label" for="chk-1"><strong>Correo de recuperación y 2FA:</strong> controlo el correo asociado al registrador, la verificación en dos pasos y la privacidad WHOIS.</label>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" class="check-box" id="chk-2" onchange="toggleAuditCheck(2)">
+                <label class="check-label" for="chk-2"><strong>Renovación y facturación directa:</strong> recibo las facturas a mi nombre y tengo activada la renovación automática para evitar periodos de redención.</label>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" class="check-box" id="chk-3" onchange="toggleAuditCheck(3)">
+                <label class="check-label" for="chk-3"><strong>Acceso a zona DNS y AuthCode:</strong> puedo editar registros A, MX y TXT/SPF o solicitar el código de transferencia sin depender de terceros.</label>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" class="check-box" id="chk-4" onchange="toggleAuditCheck(4)">
+                <label class="check-label" for="chk-4"><strong>Protección de variantes:</strong> he registrado las extensiones clave de mi marca (por ejemplo, .com y .es) para evitar copias.</label>
+              </div>
+            </div>
+
+            <div class="checklist-group">
+              <h3>Hosting, cuentas clave y contrato</h3>
+              <div class="check-item">
+                <input type="checkbox" class="check-box" id="chk-5" onchange="toggleAuditCheck(5)">
+                <label class="check-label" for="chk-5"><strong>Acceso al hosting y copias:</strong> puedo acceder a archivos y bases de datos, o existe un procedimiento escrito para obtener una copia exportable.</label>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" class="check-box" id="chk-6" onchange="toggleAuditCheck(6)">
+                <label class="check-label" for="chk-6"><strong>Cuentas clave bajo el negocio:</strong> Search Console, analítica, correo y pagos pertenecen a la organización, con el proveedor añadido como usuario.</label>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" class="check-box" id="chk-7" onchange="toggleAuditCheck(7)">
+                <label class="check-label" for="chk-7"><strong>Cesión y licencias por escrito:</strong> el contrato distingue qué contenido y código se ceden y qué plugins o plantillas usan licencias propias.</label>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" class="check-box" id="chk-8" onchange="toggleAuditCheck(8)">
+                <label class="check-label" for="chk-8"><strong>Cláusula de salida clara:</strong> sé exactamente qué conservaría y qué formatos recibiría si mañana cambiara de proveedor.</label>
+              </div>
+            </div>
+          </div>
+
+          <aside class="audit-score-panel" aria-live="polite">
+            <span class="status-tag" id="audit-status-tag">Sin evaluar</span>
+            <div class="figure-value tabular" id="audit-score-num">0 / 9</div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="audit-progress-fill" style="width: 0%;"></div>
+            </div>
+            <p id="audit-summary-text">Marca cada punto que hayas verificado en tus cuentas y contratos para obtener tu diagnóstico de control digital.</p>
+
+            <div>
+              <h4>Prioridades pendientes</h4>
+              <ul id="audit-priority-list" style="padding-left: 1.25rem; margin: var(--space-sm) 0 0 0; display: flex; flex-direction: column; gap: var(--space-xs); font-size: 0.9375rem;"></ul>
+            </div>
+
+            <div class="button-row">
+              <button type="button" class="button" onclick="exportAuditSummary()">Descargar resumen</button>
+              <button type="button" class="button button--secondary" id="audit-reset-btn" onclick="resetAudit(this)">Reiniciar lista</button>
+            </div>
+            <p class="inline-msg" id="audit-feedback-msg"></p>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="sources-footer">
+      <p><strong>Fuentes consultadas y atribuciones:</strong></p>
+      <p>
+        ICANN («Acerca de la pérdida de dominios» y glosario sobre Nombres de Dominio Internacionalizados IDN); Dominios.es / Red.es («Cómo registrar un dominio»); Raiola Networks («Qué es un dominio web, cómo funciona y cómo elegirlo»); Páginas Web Valladolid («¿A nombre de quién deben estar el dominio y la web?»); Branderlust («Hosting y dominio: Por qué deben estar a tu nombre»); Mr Compus («Por qué tu dominio web siempre debe estar a tu nombre»); Origen Digital 360 («Dominio, hosting y página web: diferencias explicadas»); Nominalia y David Zamora («Qué es un dominio web y para qué sirve»).
+      </p>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const urlSegments = {
+      protocol: {
+        tag: `Parte de la URL`,
+        title: `Protocolo (https://)`,
+        desc: `Define el protocolo de comunicación entre el navegador y el servidor web. Forma parte de la URL completa, pero no pertenece al dominio.`,
+        tip: `Si ves un dominio sin protocolo (por ejemplo, «tuempresa.es»), sigue siendo el nombre de dominio; al añadir ruta y protocolo se convierte en una URL.`
+      },
+      sub: {
+        tag: `Dominio de tercer nivel`,
+        title: `Subdominio (blog.)`,
+        desc: `Es la etiqueta situada antes del nombre principal. Sirve para separar secciones bajo una misma marca, como «blog.», «tienda.», «soporte.» o entornos de prueba como «dev.».`,
+        tip: `El clásico «www.» también es un subdominio: antes era habitual, pero hoy es opcional; conviene mantener coherencia entre usarlo o no.`
+      },
+      sld: {
+        tag: `SLD · Second-Level Domain`,
+        title: `Nombre principal (example)`,
+        desc: `Es la parte que eliges y la que representa tu marca en Internet. Debe ser corta, fácil de recordar, fácil de pronunciar y sin guiones ni números innecesarios.`,
+        tip: `Si encaja de forma natural, incluir una palabra relacionada con tu actividad ayuda a que te recuerden y aporta contexto para buscadores.`
+      },
+      tld: {
+        tag: `TLD · Top-Level Domain`,
+        title: `Extensión (.com)`,
+        desc: `Es la terminación situada tras el último punto. Transmite alcance geográfico, tipo de proyecto y credibilidad ante los usuarios.`,
+        tip: `Las extensiones .com (global) y .es (España) son las más reconocibles; registrar ambas y redirigir una a otra protege tu identidad.`
+      },
+      path: {
+        tag: `Parte de la URL`,
+        title: `Ruta interna (/productos/dominios)`,
+        desc: `Señala un recurso o página específica dentro del servidor conectado a ese dominio. También puede incluir parámetros o anclas.`,
+        tip: `Una web puede tener miles de rutas y URL distintas, pero todas cuelgan del mismo dominio principal.`
+      }
+    };
+
+    const dnsSteps = [
+      {
+        tag: `Paso 1 de 6`,
+        title: `Escribes el dominio en el navegador`,
+        desc: `El visitante teclea una dirección legible como «tuempresa.es». El navegador todavía no sabe en qué servidor físico están guardados los archivos.`,
+        activeNodes: [`browser`],
+        activeLines: []
+      },
+      {
+        tag: `Paso 2 de 6`,
+        title: `El navegador pregunta al sistema DNS`,
+        desc: `El navegador consulta la agenda global del Sistema de Nombres de Dominio (DNS) para averiguar qué dirección IP numérica corresponde a ese nombre.`,
+        activeNodes: [`browser`, `dns`],
+        activeLines: [`1`]
+      },
+      {
+        tag: `Paso 3 de 6`,
+        title: `El DNS responde con la dirección IP`,
+        desc: `En milisegundos, el DNS devuelve la IP exacta del servidor de destino (por ejemplo, 142.250.185.78), traduciendo el nombre humano al lenguaje de red.`,
+        activeNodes: [`dns`, `ip`],
+        activeLines: [`1`, `2`]
+      },
+      {
+        tag: `Paso 4 de 6`,
+        title: `El navegador se conecta al servidor (hosting)`,
+        desc: `Con la dirección IP confirmada, el navegador establece conexión directa con el servidor de alojamiento web donde reside el proyecto.`,
+        activeNodes: [`ip`, `host`],
+        activeLines: [`2`, `3`]
+      },
+      {
+        tag: `Paso 5 de 6`,
+        title: `El servidor envía los archivos de la web`,
+        desc: `El hosting procesa la petición y devuelve el HTML, las imágenes, las hojas de estilo y los datos de la base de datos.`,
+        activeNodes: [`host`, `render`],
+        activeLines: [`3`, `4`]
+      },
+      {
+        tag: `Paso 6 de 6`,
+        title: `Ves la página web cargada`,
+        desc: `El navegador ensambla todos los archivos recibidos y muestra el sitio web. Recuerda: el dominio solo indicó dónde buscar; el contenido estaba en el hosting.`,
+        activeNodes: [`browser`, `render`],
+        activeLines: [`4`, `5`]
+      }
+    ];
+
+    const ownershipScenarios = {
+      agency: {
+        tagText: `Riesgo de dependencia`,
+        tagClass: `status-tag status-tag--error`,
+        title: `El proveedor figura como propietario ante el registrador`,
+        rows: [
+          { key: `Titularidad legal`, val: `Pierdes la titularidad jurídica de tu marca digital; ante el registrador, el dueño es el tercero que contrató la cuenta.` },
+          { key: `Hosting y datos`, val: `No tienes acceso directo a archivos, bases de datos ni configuración de correo; en entornos compartidos pueden denegarte el acceso por seguridad.` },
+          { key: `Cambio de proveedor`, val: `Si el proveedor desaparece o deja de responder, corres el riesgo de perder tu web, tu correo y tu posicionamiento SEO.` },
+          { key: `Renovaciones y DNS`, val: `Dependes de la disponibilidad de otro para hacer cualquier cambio técnico o evitar que el dominio caduque.` }
+        ]
+      },
+      owner: {
+        tagText: `Autonomía digital garantizada`,
+        tagClass: `status-tag status-tag--positive`,
+        title: `Control directo del negocio y permisos revocables`,
+        rows: [
+          { key: `Titularidad legal`, val: `Tú o tu empresa figuráis como titular legal del dominio y recibís directamente los avisos de renovación y facturación.` },
+          { key: `Hosting y datos`, val: `Dispones de acceso completo desde el primer día y puedes contratar a otro profesional cuando lo necesites.` },
+          { key: `Cambio de proveedor`, val: `Si decides cambiar de agencia, basta con revocar el acceso de colaborador o cambiar la contraseña; el hosting se migra sin perder el dominio.` },
+          { key: `Renovaciones y DNS`, val: `Controlas la autenticación en dos pasos (2FA), los registros DNS (MX, SPF, A) y la renovación automática sin intermediarios.` }
+        ]
+      }
+    };
+
+    const lossScenarios = {
+      expired: {
+        tag: `Vencimiento · Ciclo gTLD`,
+        tagClass: `status-tag status-tag--warning`,
+        title: `El dominio ha vencido y nadie más lo ha registrado`,
+        action: `Ponte en contacto de inmediato con tu Registrador actual para consultar qué opciones de renovación o redención están disponibles antes de que el dominio sea liberado al final de su ciclo de vida.`,
+        limit: `Nota de la ICANN: una vez liberados, los nombres de dominio suelen registrarse por orden de llegada a través de cualquier registrador acreditado.`
+      },
+      transferred: {
+        tag: `Transferencia no autorizada`,
+        tagClass: `status-tag status-tag--error`,
+        title: `El dominio fue transferido a otro registrador sin tu permiso`,
+        action: `Contacta de inmediato con tu Registrador anterior y solicita que revise el reclamo por transferencia no autorizada. Suele deberse a secuestro de dominio o acceso no autorizado a tu correo o credenciales.`,
+        limit: `Límite de la ICANN: su autoridad contractual no incluye investigar ni enjuiciar delitos. Algunos registradores pueden revertir la transferencia según la ley aplicable, pero la ICANN no puede ordenárselo.`
+      },
+      whois: {
+        tag: `Alteración de registro`,
+        tagClass: `status-tag status-tag--error`,
+        title: `La información de WHOIS fue modificada sin tu permiso`,
+        action: `Ponte en contacto inmediatamente con tu Registrador, ya que alguien pudo acceder sin autorización a tu cuenta de cliente.`,
+        limit: `Límite de la ICANN: la ICANN no tiene capacidad técnica ni autoridad contractual para realizar cambios en la información WHOIS de ningún dominio.`
+      },
+      deleted: {
+        tag: `Política de uso / Contrato`,
+        tagClass: `status-tag status-tag--warning`,
+        title: `El dominio fue borrado, cancelado o rescindido`,
+        action: `Revisa los términos de tu Acuerdo de Registración y la política de uso de dominios o política antiabuso del Registrador para comprobar si su actuación es coherente con el contrato.`,
+        limit: `Siguiente paso: si consideras que el Registrador infringió el acuerdo o la legislación aplicable, intenta resolverlo primero con él y valora buscar asesoramiento legal.`
+      },
+      suspended: {
+        tag: `RAA 2013 · Regla de 15 días`,
+        tagClass: `status-tag status-tag--error`,
+        title: `Suspendido o eliminado por no responder a una consulta WHOIS`,
+        action: `Comunícate de inmediato con tu Registrador (o revendedor, si corresponde) y facilita datos de contacto WHOIS actualizados y exactos.`,
+        limit: `Norma obligatoria: la Especificación del Programa de Exactitud de WHOIS del RAA de 2013 exige suspender, bloquear o rescindir el dominio si el titular no responde en 15 días.`
+      },
+      registered: {
+        tag: `Registrado por un tercero`,
+        tagClass: `status-tag`,
+        title: `El dominio ahora está registrado a nombre de otra persona`,
+        action: `Busca asesoramiento legal sobre tus opciones: intentar un acuerdo con el registratario actual, esperar a que lo deje vencer o presentar demanda ante el tribunal competente si se obtuvo de forma ilegal.`,
+        limit: `Vía administrativa por marcas: en casos concretos de infracción de marca comercial, puedes iniciar un procedimiento UDRP (Política Uniforme de Resolución de Disputas) o presentar un reclamo bajo el sistema URS (Suspensión Rápida).`
+      }
+    };
+
+    const auditItemsMeta = [
+      { id: 0, text: `Verifica en WHOIS y en tu panel quién figura como titular legal del dominio; en dominios .es inicia la transmisión de titular si está a nombre de una agencia.` },
+      { id: 1, text: `Asocia la recuperación del registrador a un correo corporativo propio y activa la autenticación en dos pasos (2FA).` },
+      { id: 2, text: `Activa la renovación automática y asegúrate de recibir los avisos de cobro y facturación.` },
+      { id: 3, text: `Solicita acceso directo o de colaborador a la zona DNS y confirma cómo obtener el código de transferencia (AuthCode).` },
+      { id: 4, text: `Valora registrar las extensiones principales de tu marca (.com y .es) y redirigirlas al dominio principal.` },
+      { id: 5, text: `Pide acceso al panel del hosting o deja documentado por escrito cómo exportar archivos y bases de datos.` },
+      { id: 6, text: `Crea Search Console, analítica y cuentas de pago bajo la organización del negocio, añadiendo al proveedor como usuario.` },
+      { id: 7, text: `Formaliza por escrito la cesión o licencia de uso del diseño, código y componentes de terceros.` },
+      { id: 8, text: `Aclara por escrito qué elementos conservarías exactamente si terminara la relación con tu proveedor actual.` }
+    ];
+
+    let currentDnsStep = 1;
+    let auditChecked = [false, false, false, false, false, false, false, false, false];
+
+    function selectUrlSegment(segKey) {
+      const data = urlSegments[segKey];
+      if (!data) return;
+      const buttons = document.querySelectorAll('.url-seg');
+      buttons.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.dataset.seg === segKey ? 'true' : 'false');
+      });
+      const tagEl = document.getElementById('url-seg-tag');
+      const titleEl = document.getElementById('url-seg-title');
+      const descEl = document.getElementById('url-seg-desc');
+      const tipEl = document.getElementById('url-seg-tip');
+      if (tagEl) tagEl.textContent = data.tag;
+      if (titleEl) titleEl.textContent = data.title;
+      if (descEl) descEl.textContent = data.desc;
+      if (tipEl) tipEl.textContent = data.tip;
+    }
+
+    function setDnsStep(stepNum) {
+      const clamped = Math.max(1, Math.min(6, Number(stepNum) || 1));
+      currentDnsStep = clamped;
+      const info = dnsSteps[clamped - 1];
+      if (!info) return;
+
+      const btns = document.querySelectorAll('.dns-step-btn');
+      btns.forEach(function (btn) {
+        if (Number(btn.dataset.dnsStep) === clamped) {
+          btn.setAttribute('aria-current', 'step');
+        } else {
+          btn.removeAttribute('aria-current');
+        }
+      });
+
+      const tagEl = document.getElementById('dns-step-tag');
+      const titleEl = document.getElementById('dns-step-title');
+      const descEl = document.getElementById('dns-step-desc');
+      const prevBtn = document.getElementById('dns-prev-btn');
+      const nextBtn = document.getElementById('dns-next-btn');
+
+      if (tagEl) tagEl.textContent = info.tag;
+      if (titleEl) titleEl.textContent = info.title;
+      if (descEl) descEl.textContent = info.desc;
+      if (prevBtn) prevBtn.disabled = clamped === 1;
+      if (nextBtn) nextBtn.disabled = clamped === 6;
+
+      const allNodes = [`browser`, `dns`, `ip`, `host`, `render`];
+      allNodes.forEach(function (nodeKey) {
+        const rect = document.getElementById(`dns-node-${nodeKey}`);
+        const badge = document.getElementById(`dns-badge-${nodeKey}`);
+        const isActive = info.activeNodes.indexOf(nodeKey) !== -1;
+        if (rect) {
+          rect.setAttribute('stroke', isActive ? 'var(--primary)' : 'var(--outline-variant)');
+          rect.setAttribute('stroke-width', isActive ? '3' : '2');
+          rect.setAttribute('fill', isActive ? 'var(--primary-container)' : 'var(--background)');
+        }
+        if (badge) {
+          badge.setAttribute('fill', isActive ? 'var(--on-primary-container)' : 'var(--on-surface-variant)');
+        }
+      });
+
+      for (let i = 1; i <= 5; i += 1) {
+        const line = document.getElementById(`dns-line-${i}`);
+        const isLineActive = info.activeLines.indexOf(String(i)) !== -1;
+        if (line) {
+          line.setAttribute('stroke', isLineActive ? 'var(--tertiary)' : 'var(--outline-variant)');
+          line.setAttribute('stroke-width', isLineActive ? '4' : '3');
+        }
+      }
+    }
+
+    function moveDnsStep(delta) {
+      setDnsStep(currentDnsStep + delta);
+    }
+
+    function filterTlds(category) {
+      const buttons = document.querySelectorAll('[data-tld-filter]');
+      buttons.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.dataset.tldFilter === category ? 'true' : 'false');
+      });
+      const rows = document.querySelectorAll('#tld-table-body tr');
+      rows.forEach(function (row) {
+        if (category === 'all' || row.dataset.cat === category) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+
+    function loadDomainExample(exampleName) {
+      const input = document.getElementById('domain-test-input');
+      if (!input) return;
+      input.value = exampleName;
+      evaluateDomainIdea(exampleName);
+    }
+
+    function evaluateDomainIdea(rawValue) {
+      const output = document.getElementById('domain-eval-output');
+      const group = document.getElementById('domain-test-group');
+      if (!output) return;
+
+      const cleaned = String(rawValue || '').trim().toLowerCase();
+      if (!cleaned) {
+        if (group) group.classList.add('field-group--error');
+        output.innerHTML = `<div class="inset--error"><p class="field-error-msg">Introduce un nombre de dominio (por ejemplo, «tuempresa.es») para comprobar los criterios de legibilidad, extensión y propiedad.</p></div>`;
+        return;
+      }
+      if (group) group.classList.remove('field-group--error');
+
+      const parts = cleaned.split('.');
+      const sld = parts[0] || '';
+      const hasSpaces = /\s/.test(cleaned);
+      const hasHyphen = /-/.test(sld);
+      const hasDigits = /\d/.test(sld);
+      const isFreeSubdomain = cleaned.indexOf('wordpress.com') !== -1 || cleaned.indexOf('wixsite.com') !== -1;
+      const hasDot = cleaned.indexOf('.') !== -1;
+      const isLong = sld.length > 16;
+
+      const cards = [];
+
+      if (hasSpaces) {
+        cards.push({
+          tag: `Error de sintaxis`,
+          cls: `status-tag status-tag--error`,
+          title: `Contiene espacios en blanco`,
+          body: `Un nombre de dominio no puede incluir espacios; deben cumplirse las normas de sintaxis del registro.`
+        });
+      } else {
+        cards.push({
+          tag: `Sintaxis`,
+          cls: `status-tag status-tag--positive`,
+          title: `Sin espacios ni saltos`,
+          body: `El formato básico es válido para comprobar disponibilidad y verificar que no figure en listas de términos prohibidos o reservados.`
+        });
+      }
+
+      if (isFreeSubdomain) {
+        cards.push({
+          tag: `Riesgo de marca`,
+          cls: `status-tag status-tag--error`,
+          title: `Depende de una plataforma gratuita`,
+          body: `Usar un subdominio ajeno (como .wordpress.com o .wixsite.com) resta profesionalidad y reduce tu control sobre la presencia digital.`
+        });
+      } else if (!hasDot) {
+        cards.push({
+          tag: `Falta extensión`,
+          cls: `status-tag status-tag--warning`,
+          title: `Añade un TLD (.com o .es)`,
+          body: `Todo dominio necesita un nombre (SLD) y una extensión (TLD). Para empezar con seguridad, elige .com o .es.`
+        });
+      } else {
+        cards.push({
+          tag: `Extensión`,
+          cls: `status-tag status-tag--positive`,
+          title: `Dominio propio independiente`,
+          body: `Un dominio propio aporta credibilidad y te permite cambiar de proveedor de hosting cuando lo necesites.`
+        });
+      }
+
+      if (hasHyphen || hasDigits || isLong) {
+        const issues = [];
+        if (hasHyphen) issues.push(`guiones`);
+        if (hasDigits) issues.push(`números`);
+        if (isLong) issues.push(`más de 16 caracteres en el nombre`);
+        cards.push({
+          tag: `Mejorable`,
+          cls: `status-tag status-tag--warning`,
+          title: `Difícil de dictar o recordar`,
+          body: `Contiene ${issues.join(', ')}. Los dominios cortos, sin guiones ni cifras, evitan errores al escribirlos.`
+        });
+      } else {
+        cards.push({
+          tag: `Legibilidad`,
+          cls: `status-tag status-tag--positive`,
+          title: `Corto y fácil de escribir`,
+          body: `No incluye guiones ni números, lo que facilita recordarlo, pronunciarlo y compartirlo sin confusiones.`
+        });
+      }
+
+      output.innerHTML = cards.map(function (c) {
+        return `<div class="figure-panel"><span class="${c.cls}">${c.tag}</span><h4>${c.title}</h4><p class="figure-desc">${c.body}</p></div>`;
+      }).join('');
+    }
+
+    function setOwnershipScenario(mode) {
+      const data = ownershipScenarios[mode];
+      if (!data) return;
+
+      const btnAgency = document.getElementById('btn-scen-agency');
+      const btnOwner = document.getElementById('btn-scen-owner');
+      if (btnAgency) btnAgency.setAttribute('aria-pressed', mode === 'agency' ? 'true' : 'false');
+      if (btnOwner) btnOwner.setAttribute('aria-pressed', mode === 'owner' ? 'true' : 'false');
+
+      const tagEl = document.getElementById('own-tag');
+      const titleEl = document.getElementById('own-title');
+      const rowsEl = document.getElementById('own-rows');
+
+      if (tagEl) {
+        tagEl.textContent = data.tagText;
+        tagEl.className = data.tagClass;
+      }
+      if (titleEl) titleEl.textContent = data.title;
+      if (rowsEl) {
+        rowsEl.innerHTML = data.rows.map(function (r) {
+          return `<div class="summary-row"><dt class="summary-key">${r.key}</dt><dd class="summary-val">${r.val}</dd></div>`;
+        }).join('');
+      }
+    }
+
+    function selectLossScenario(key) {
+      const data = lossScenarios[key];
+      if (!data) return;
+
+      const btns = document.querySelectorAll('.scenario-btn');
+      btns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.dataset.loss === key ? 'true' : 'false');
+      });
+
+      const tagEl = document.getElementById('loss-tag');
+      const titleEl = document.getElementById('loss-title');
+      const actionEl = document.getElementById('loss-action');
+      const limitEl = document.getElementById('loss-limit');
+
+      if (tagEl) {
+        tagEl.textContent = data.tag;
+        tagEl.className = data.tagClass;
+      }
+      if (titleEl) titleEl.textContent = data.title;
+      if (actionEl) actionEl.textContent = data.action;
+      if (limitEl) limitEl.textContent = data.limit;
+    }
+
+    function toggleAuditCheck(index) {
+      const box = document.getElementById(`chk-${index}`);
+      if (!box) return;
+      auditChecked[index] = Boolean(box.checked);
+      renderAuditSummary();
+      persistAppState();
+    }
+
+    function renderAuditSummary() {
+      const total = auditChecked.length;
+      const done = auditChecked.filter(Boolean).length;
+      const pct = Math.round((done / total) * 100);
+
+      const scoreEl = document.getElementById('audit-score-num');
+      const fillEl = document.getElementById('audit-progress-fill');
+      const tagEl = document.getElementById('audit-status-tag');
+      const summaryEl = document.getElementById('audit-summary-text');
+      const listEl = document.getElementById('audit-priority-list');
+
+      if (scoreEl) scoreEl.textContent = `${done} / ${total}`;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+
+      if (tagEl && summaryEl) {
+        if (done === 0) {
+          tagEl.textContent = `Sin evaluar`;
+          tagEl.className = `status-tag`;
+          summaryEl.textContent = `Marca cada punto que hayas verificado en tus cuentas y contratos para obtener tu diagnóstico de control digital.`;
+        } else if (done <= 4) {
+          tagEl.textContent = `Dependencia crítica`;
+          tagEl.className = `status-tag status-tag--error`;
+          summaryEl.textContent = `Varios elementos esenciales de tu dominio o hosting no están verificados bajo tu control. Conviene corregirlos mientras la relación con tu proveedor funciona.`;
+        } else if (done < total) {
+          tagEl.textContent = `Control parcial`;
+          tagEl.className = `status-tag status-tag--warning`;
+          summaryEl.textContent = `Tienes una base sólida, pero quedan puntos abiertos en cuentas, copias o acuerdos escritos que podrían complicar una migración.`;
+        } else {
+          tagEl.textContent = `Control verificado`;
+          tagEl.className = `status-tag status-tag--positive`;
+          summaryEl.textContent = `Has verificado todos los pilares de titularidad, acceso técnico y continuidad contractual. Conservas las llaves de tu presencia digital.`;
+        }
+      }
+
+      if (listEl) {
+        const pending = auditItemsMeta.filter(function (item) {
+          return !auditChecked[item.id];
+        });
+        if (pending.length === 0) {
+          listEl.innerHTML = `<li>No quedan acciones pendientes en esta lista de comprobación.</li>`;
+        } else {
+          listEl.innerHTML = pending.slice(0, 4).map(function (item) {
+            return `<li>${item.text}</li>`;
+          }).join('');
+        }
+      }
+    }
+
+    function resetAudit(btn) {
+      const msgEl = document.getElementById('audit-feedback-msg');
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Pulsa otra vez para reiniciar`;
+        if (msgEl) msgEl.textContent = `Confirmación pendiente: vuelve a pulsar para borrar todas las casillas.`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = `Reiniciar lista`;
+      }
+      for (let i = 0; i < auditChecked.length; i += 1) {
+        auditChecked[i] = false;
+        const box = document.getElementById(`chk-${i}`);
+        if (box) box.checked = false;
+      }
+      if (msgEl) msgEl.textContent = `Lista reiniciada.`;
+      renderAuditSummary();
+      persistAppState();
+    }
+
+    function exportAuditSummary() {
+      const done = auditChecked.filter(Boolean).length;
+      const lines = [
+        `AUDITORÍA DE CONTROL DE DOMINIO Y WEB`,
+        `Resultado: ${done} de ${auditChecked.length} puntos verificados`,
+        ``,
+        `PUNTOS PENDIENTES DE REVISAR:`
+      ];
+      auditItemsMeta.forEach(function (item) {
+        if (!auditChecked[item.id]) {
+          lines.push(`- ${item.text}`);
+        }
+      });
+      if (done === auditChecked.length) {
+        lines.push(`Ninguno: todos los puntos están verificados.`);
+      }
+      const content = lines.join('\n');
+      const msgEl = document.getElementById('audit-feedback-msg');
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'auditoria-dominio-web.txt'
+        });
+        if (msgEl) msgEl.textContent = `Resumen exportado como auditoria-dominio-web.txt.`;
+      } else if (msgEl) {
+        msgEl.textContent = `Resumen preparado (${done}/${auditChecked.length} puntos verificados).`;
+      }
+    }
+
+    async function persistAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({
+            auditChecked: auditChecked
+          });
+        } catch (e) {
+          /* estado no persistido fuera del host */
+        }
+      }
+    }
+
+    function restoreState(saved) {
+      if (!saved || !Array.isArray(saved.auditChecked)) return;
+      for (let i = 0; i < auditChecked.length; i += 1) {
+        auditChecked[i] = Boolean(saved.auditChecked[i]);
+        const box = document.getElementById(`chk-${i}`);
+        if (box) box.checked = auditChecked[i];
+      }
+      renderAuditSummary();
+    }
+
+    async function initPage() {
+      selectUrlSegment('protocol');
+      setDnsStep(1);
+      evaluateDomainIdea('tallercentral.es');
+      setOwnershipScenario('owner');
+      selectLossScenario('expired');
+      renderAuditSummary();
+
+      if (window.notebookAppApi) {
+        try {
+          if (typeof window.notebookAppApi.getAppState === 'function') {
+            const saved = await window.notebookAppApi.getAppState();
+            if (saved) restoreState(saved);
+          }
+        } catch (e) {
+          /* estado inicial limpio */
+        }
+        if (typeof window.notebookAppApi.notifyAppReady === 'function') {
+          window.notebookAppApi.notifyAppReady();
+        }
+      }
+    }
+
+    initPage();
+  </script>
+</body>
+</html>
