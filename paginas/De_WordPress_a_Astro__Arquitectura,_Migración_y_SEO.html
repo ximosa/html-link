@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>De WordPress a Astro: Arquitectura, Migración y SEO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Briefing style tokens: warm stone-white paper */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --border-button-secondary: #c8c4b8;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Tag & code surface tokens */
+      --tag-warm-bg: #f5e6c4;
+      --tag-slate-bg: #e7eff2;
+      --tag-pine-bg: #e4f0ea;
+      --tag-error-bg: #fbeae8;
+      --code-bg: #181b1f;
+      --code-surface: #20242a;
+      --code-fg: #f2f0ea;
+      --code-muted: #9ea4ad;
+      --code-gold: #f2b705;
+      --code-cyan: #7cc4e8;
+      --code-pine: #6fcf97;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* 3. Shared semantic & scale tokens */
+      --positive: #2b6e52;
+      --warning: #9a5b00;
+      --focus: #1f4e5f;
+
+      /* Narrative Type Scale */
+      --display-size: clamp(2.25rem, 1.4rem + 3.4vw, 3.75rem);
+      --headline-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.25rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset -- required on every artifact */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: 68ch;
+    }
+
+    .prose-wide {
+      max-width: 75ch;
+    }
+
+    /* Briefing Dossier Section Bar */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-block;
+      line-height: 1.3;
+    }
+
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+
+    .title {
+      font-size: var(--display-size);
+      line-height: 1.08;
+      margin-bottom: var(--space-md);
+    }
+
+    .section-title {
+      font-size: var(--headline-size);
+      line-height: 1.12;
+      margin-bottom: var(--space-sm);
+    }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: var(--space-sm);
+    }
+
+    .standfirst {
+      font-family: var(--font-body);
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.22rem);
+      font-weight: 600;
+      line-height: 1.48;
+      color: var(--secondary);
+      max-width: 68ch;
+      margin-bottom: var(--space-lg);
+    }
+
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      letter-spacing: 0.06em;
+    }
+
+    /* Navigation Index Strip */
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      margin-bottom: var(--space-lg);
+    }
+
+    .toc-link {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      text-decoration: none;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .toc-link:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+
+    .toc-link span {
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    /* Crisp white bordered figure cards */
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .figure-card .value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      line-height: 1.05;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .metric-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+    }
+
+    .metric-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    /* Warm stone aside / methodology box */
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+
+    /* Buttons & Controls */
+    .btn-primary, .btn-secondary, .chip-btn {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--border-button-secondary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+
+    .btn-danger-ghost {
+      background: var(--surface-container-low);
+      color: var(--error);
+      border: 1px solid var(--outline-variant);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.875rem;
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--tag-error-bg);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .chip-btn {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--border-button-secondary);
+      font-size: 0.875rem;
+    }
+
+    .chip-btn:hover {
+      background: var(--surface-container);
+    }
+
+    .chip-btn[aria-pressed="true"],
+    .chip-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Form labels & inputs */
+    .control-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+
+    .select-input, .text-input {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: 1px solid var(--border-button-secondary);
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      width: 100%;
+    }
+
+    .select-input {
+      padding-right: var(--space-xl);
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .tag-warm {
+      background: var(--tag-warm-bg);
+      color: var(--tertiary);
+    }
+
+    .tag-slate {
+      background: var(--tag-slate-bg);
+      color: var(--secondary);
+    }
+
+    .tag-pine {
+      background: var(--tag-pine-bg);
+      color: var(--positive);
+    }
+
+    .tag-error {
+      background: var(--tag-error-bg);
+      color: var(--error);
+    }
+
+    /* Sections */
+    .dossier-section {
+      padding-top: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    /* Diagnostic Tool Layout */
+    .diagnostic-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .diagnostic-controls {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .verdict-box {
+      border-left: 4px solid var(--secondary);
+      padding-left: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .verdict-box.verdict-static { border-left-color: var(--positive); }
+    .verdict-box.verdict-headless { border-left-color: var(--secondary); }
+    .verdict-box.verdict-hybrid { border-left-color: var(--warning); }
+    .verdict-box.verdict-stay { border-left-color: var(--error); }
+
+    .verdict-list {
+      margin: var(--space-sm) 0 0;
+      padding-left: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .verdict-list li {
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+
+    thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      padding: var(--space-md);
+      border-bottom: var(--section-rule);
+      background: var(--surface-container);
+    }
+
+    tbody td {
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num-cell {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+    }
+
+    /* Architecture Interactive Schematic */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .layer-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .layer-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .layer-btn:hover {
+      background: var(--surface-container);
+    }
+
+    .layer-btn[aria-pressed="true"] {
+      background: var(--surface-container);
+      box-shadow: inset 4px 0 0 var(--secondary);
+      border-color: var(--outline);
+    }
+
+    .layer-btn-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.0625rem;
+      color: var(--on-surface);
+      display: block;
+    }
+
+    .layer-btn-sub {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-top: var(--space-xs);
+    }
+
+    /* Code block */
+    .code-panel {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      margin-top: var(--space-md);
+    }
+
+    .code-header {
+      background: var(--code-surface);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--on-surface-variant);
+    }
+
+    .code-filename {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--code-gold);
+    }
+
+    .code-panel pre {
+      margin: 0;
+      padding: var(--space-md);
+      overflow-x: auto;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: var(--code-fg);
+    }
+
+    /* SVG Chart & Visuals */
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-svg {
+      width: 100%;
+      min-width: 520px;
+      height: auto;
+      display: block;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+
+    /* Astro Fit Split */
+    .fit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .fit-list {
+      list-style: none;
+      padding: 0;
+      margin: var(--space-md) 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .fit-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      font-size: 0.9375rem;
+      line-height: 1.45;
+    }
+
+    .fit-marker {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      padding: 0.125rem 0.375rem;
+      border-radius: var(--badge-radius);
+      flex-shrink: 0;
+    }
+
+    /* Plugin Replacement Matrix */
+    .plugin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .plugin-toggle {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      min-height: 44px;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .plugin-toggle:hover {
+      background: var(--surface-container);
+    }
+
+    .plugin-toggle input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--secondary);
+      flex-shrink: 0;
+    }
+
+    /* SEO Traps & Checklist */
+    .seo-trap-list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .checklist-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      margin: var(--space-sm) 0 var(--space-md);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--positive);
+      width: 0%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .checklist-items {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .check-row:hover {
+      background: var(--surface-container);
+    }
+
+    .check-row.is-done {
+      background: var(--surface-container);
+    }
+
+    .check-row.is-done .check-title {
+      text-decoration: line-through;
+      color: var(--on-surface-variant);
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--positive);
+      flex-shrink: 0;
+    }
+
+    .check-title {
+      font-weight: 600;
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    .check-detail {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      display: block;
+      line-height: 1.45;
+    }
+
+    .note-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+      margin-top: var(--space-md);
+    }
+
+    .status-feedback {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--positive);
+      min-height: 1.25rem;
+      margin-top: var(--space-xs);
+    }
+
+    /* Container queries for internal cards */
+    .card-wrapper { container-type: inline-size; }
+    @container (min-width: 520px) {
+      .split-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: var(--space-md);
+      }
+    }
+    @container (max-width: 519px) {
+      .split-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-md);
+      }
+    }
+
+    /* Sources footer */
+    .sources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .source-item {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-sm);
+    }
+
+    .source-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      display: block;
+    }
+
+    .source-domain {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      display: block;
+      margin-top: var(--space-xs);
+    }
+
+    /* Mobile breakpoint */
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-lg);
+      }
+      .diagnostic-layout,
+      .arch-grid,
+      .seo-trap-list,
+      .note-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .figure-card {
+        padding: var(--space-md);
+      }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- HEADER DOSSIER -->
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Dossier Técnico</span>
+          <span class="dossier-meta">Arquitectura Web · WordPress &amp; Astro 6 · 2026</span>
+        </div>
+        <span class="dossier-meta" id="saved-status-badge">Estado: Sin cambios guardados</span>
+      </div>
+
+      <h1 class="title">De WordPress a Astro: arquitectura, migración y SEO sin puntos ciegos</h1>
+      <p class="standfirst">
+        WordPress impulsa más del 40 % de la web, pero servir HTML dinámico con PHP en cada visita penaliza la velocidad y amplía la superficie de ataque. Esta guía interactiva compara las dos rutas hacia Astro —modo <em>headless</em> o migración completa a Markdown—, detalla los hitos de 2026 y sistematiza el método para migrar sin perder ni una URL ni posiciones en Google.
+      </p>
+
+      <nav class="toc-strip" aria-label="Índice del dossier">
+        <a class="toc-link" href="#sec-decision"><span>01</span> Selector de ruta</a>
+        <a class="toc-link" href="#sec-arquitectura"><span>02</span> 4 capas y código</a>
+        <a class="toc-link" href="#sec-rendimiento"><span>03</span> Rendimiento y límites</a>
+        <a class="toc-link" href="#sec-brechas"><span>04</span> Formularios y edición</a>
+        <a class="toc-link" href="#sec-seo"><span>05</span> Protocolo SEO y auditoría</a>
+        <a class="toc-link" href="#sec-fuentes"><span>06</span> Campo y fuentes</a>
+      </nav>
+
+      <div class="card-grid" aria-label="Cifras clave">
+        <div class="figure-card">
+          <div class="metric-label">Cuota de mercado</div>
+          <div class="value">&gt;40 %</div>
+          <p class="metric-caption">De la web sigue operando sobre WordPress; lo que cambia en 2026 es el desacoplamiento de su capa visual.</p>
+        </div>
+        <div class="figure-card">
+          <div class="metric-label">Carga cliente por defecto</div>
+          <div class="value">0 KB JS</div>
+          <p class="metric-caption">Astro envía HTML y CSS estáticos al navegador; solo hidrata islas interactivas bajo demanda.</p>
+        </div>
+        <div class="figure-card">
+          <div class="metric-label">Ahorro en base de datos</div>
+          <div class="value">60–80 %</div>
+          <p class="metric-caption">Menos consultas SQL mediante el <em>dataloader batching</em> de WPGraphQL 2.x frente a peticiones tradicionales.</p>
+        </div>
+        <div class="figure-card">
+          <div class="metric-label">Objetivo Core Web Vitals</div>
+          <div class="value">100 × 4</div>
+          <p class="metric-caption">Puntuación en rendimiento, accesibilidad, buenas prácticas y SEO al sustituir PHP por HTML estático en CDN.</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECCIÓN 01: DIAGNÓSTICO ESTRATÉGICO -->
+    <section id="sec-decision" class="dossier-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">01</span>
+          <span class="dossier-pill">Decisión Estratégica</span>
+        </div>
+        <span class="dossier-meta">Headless · Estático · Híbrido · Tradicional</span>
+      </div>
+
+      <h2 class="section-title">La pregunta no es si Astro es mejor, sino qué problema real resuelve en tu sitio</h2>
+      <p class="prose-wide">
+        Pasar de WordPress a Astro admite tres estrategias distintas: conservar WordPress como gestor desacoplado (<em>headless</em>), exportar todo el contenido a archivos Markdown y apagar PHP para siempre, o adoptar un enfoque híbrido por rutas críticas. Sin embargo, para tiendas WooCommerce complejas o sitios basados en maquetadores visuales como Elementor y Divi, abandonar WordPress tradicional puede convertirse en una reingeniería costosa.
+      </p>
+
+      <div class="figure-card">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Simulador</span>
+            <span class="dossier-meta">Diagnóstico interactivo de arquitectura</span>
+          </div>
+          <span class="tag tag-slate" id="diag-badge">Recomendación en vivo</span>
+        </div>
+
+        <div class="diagnostic-layout">
+          <div class="diagnostic-controls">
+            <div class="control-field">
+              <label class="control-label" for="sel-site-type">1. Naturaleza del sitio web</label>
+              <select class="select-input" id="sel-site-type">
+                <option value="content">Blog, web corporativa, documentación o micrositios</option>
+                <option value="editorial">Portal de noticias o catálogo multilingüe de alto tráfico</option>
+                <option value="commerce">Tienda WooCommerce, membresía o SaaS con pagos</option>
+                <option value="builder">Web donde el cliente diseña páginas con Elementor / Divi</option>
+              </select>
+            </div>
+
+            <div class="control-field">
+              <label class="control-label" for="sel-team">2. Perfil del equipo editorial y técnico</label>
+              <select class="select-input" id="sel-team">
+                <option value="devs">Equipo con desarrolladores JS o agentes de código (Claude Code / Cursor)</option>
+                <option value="wp_loyal">Editores acostumbrados a wp-admin que no quieren cambiar de panel</option>
+                <option value="no_tech">Sin desarrolladores de frontend para mantenimiento continuo</option>
+              </select>
+            </div>
+
+            <div class="control-field">
+              <label class="control-label" for="sel-priority">3. Prioridad operativa principal</label>
+              <select class="select-input" id="sel-priority">
+                <option value="speed">Máxima velocidad (CWV 100), cero parches PHP y mínimo coste CDN</option>
+                <option value="omnichannel">Publicación multicanal (web + app + automatizaciones IA/MCP)</option>
+                <option value="incremental">Modernizar solo secciones críticas sin reescribir toda la web</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="diag-output" aria-live="polite">
+            <!-- Rellenado dinámicamente por JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap" role="region" aria-label="Comparativa de las tres vías hacia Astro">
+        <table>
+          <thead>
+            <tr>
+              <th>Enfoque</th>
+              <th>Qué se traslada</th>
+              <th>Infraestructura resultante</th>
+              <th>Encaje ideal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>WordPress Headless + Astro</strong></td>
+              <td>Solo la capa visual (frontend). El contenido, usuarios y plugins de datos siguen en WordPress.</td>
+              <td>Dos sistemas: backend WP ($10–35/mes) + frontend Astro en CDN.</td>
+              <td>Equipos editoriales que exigen seguir publicando en <code>wp-admin</code> o requieren flujos omnicanal.</td>
+            </tr>
+            <tr>
+              <td><strong>Exportar y reconstruir a mano</strong></td>
+              <td>Entradas y páginas pasan a Markdown (<code>src/content/blog/</code>); las plantillas se programan en Astro.</td>
+              <td>Un único repositorio Git servido como HTML estático en CDN global.</td>
+              <td>Desarrolladores que desean control absoluto sobre cada plantilla y eliminar PHP y MySQL.</td>
+            </tr>
+            <tr>
+              <td><strong>Exportar y reconstruir con agente</strong></td>
+              <td>Igual que el anterior, delegando conversión XML→MD y maquetado a Claude Code, Codex o Cursor.</td>
+              <td>HTML estático en CDN + CMS Git visual opcional (como GitCMS) para editores.</td>
+              <td>Sitios informativos pequeños y medianos que buscan migrar rápido validando capturas y URLs.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 02: ARQUITECTURA DE 4 CAPAS Y HITOS 2026 -->
+    <section id="sec-arquitectura" class="dossier-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">02</span>
+          <span class="dossier-pill">Arquitectura &amp; Código</span>
+        </div>
+        <span class="dossier-meta">WP 7.0 · WPGraphQL 2.x · Astro 6 · Edge CDN</span>
+      </div>
+
+      <h2 class="section-title">Las cuatro capas del sistema desacoplado y qué cambió en 2026</h2>
+      <p class="prose-wide">
+        En la arquitectura clásica, PHP consulta MySQL, carga el tema y ensambla el HTML en cada petición. En 2026, tres hitos consolidaron la separación en capas: <strong>WordPress 7.0</strong> introdujo la <em>Abilities API</em> (permisos por capacidad en lugar de roles rígidos), el adaptador nativo para <strong>MCP</strong> (Model Context Protocol) y redujo la latencia de respuesta nativa en torno a un 40 %; <strong>WPGraphQL 2.x</strong> pasó a ser plugin canónico; y <strong>Astro 6</strong> (10 de marzo de 2026, tras su adquisición por Cloudflare en enero) unificó desarrollo y producción mediante Vite 7, añadió <em>Live Content Collections</em>, soporte de primer nivel para <code>workerd</code> y CSP nativo.
+      </p>
+
+      <div class="arch-grid">
+        <div class="layer-stack" role="group" aria-label="Selector de capas arquitectónicas">
+          <button type="button" class="layer-btn" data-layer="content" aria-pressed="true">
+            <span class="index-num">C1</span>
+            <span>
+              <span class="layer-btn-title">Capa de Contenido (Origen)</span>
+              <span class="layer-btn-sub">WordPress 7.0 + ACF / CPT o Markdown en Git</span>
+            </span>
+          </button>
+
+          <button type="button" class="layer-btn" data-layer="api" aria-pressed="false">
+            <span class="index-num">C2</span>
+            <span>
+              <span class="layer-btn-title">Capa API o Cargador Estático</span>
+              <span class="layer-btn-sub">WP REST API (_fields / _embed) · WPGraphQL 2.x · Zod</span>
+            </span>
+          </button>
+
+          <button type="button" class="layer-btn" data-layer="render" aria-pressed="false">
+            <span class="index-num">C3</span>
+            <span>
+              <span class="layer-btn-title">Capa de Renderizado (Astro 6)</span>
+              <span class="layer-btn-sub">SSG por defecto · Islas interactivas · getStaticPaths()</span>
+            </span>
+          </button>
+
+          <button type="button" class="layer-btn" data-layer="delivery" aria-pressed="false">
+            <span class="index-num">C4</span>
+            <span>
+              <span class="layer-btn-title">Capa de Entrega, Red y Seguridad</span>
+              <span class="layer-btn-sub">Cloudflare Pages / Vercel / Netlify · Webhooks · Zero XML-RPC</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="figure-card card-wrapper" id="layer-detail-panel" aria-live="polite">
+          <!-- Rellenado dinámicamente por JS -->
+        </div>
+      </div>
+
+      <div class="figure-card">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Inspector de Código</span>
+            <span class="dossier-meta">Patrones reales de integración</span>
+          </div>
+          <div class="chip-group" role="group" aria-label="Seleccionar patrón de código">
+            <button type="button" class="chip-btn is-active" data-code="rest" aria-pressed="true">REST API (_embed)</button>
+            <button type="button" class="chip-btn" data-code="collections" aria-pressed="false">Content Collections (Zod)</button>
+            <button type="button" class="chip-btn" data-code="routing" aria-pressed="false">Rutas y Trailing Slash</button>
+          </div>
+        </div>
+        <p id="code-explanation" class="prose-wide">
+          Con la REST API nativa de WordPress no necesitas plugins ni autenticación para leer contenido público. Usar los parámetros globales <code>_fields</code> y <code>_embed</code> evita el exceso de datos y trae la imagen destacada en una sola petición.
+        </p>
+        <div class="code-panel">
+          <div class="code-header">
+            <span class="code-filename" id="code-filename">src/pages/dinos/[slug].astro</span>
+            <span class="dossier-meta" style="color: var(--code-muted);" id="code-stack-tag">WordPress Headless · Astro SSG</span>
+          </div>
+          <pre><code id="code-content"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 03: RENDIMIENTO Y COMPARATIVA DE FRAMEWORKS -->
+    <section id="sec-rendimiento" class="dossier-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">03</span>
+          <span class="dossier-pill">Rendimiento &amp; Ecosistema</span>
+        </div>
+        <span class="dossier-meta">Astro 6 · Next.js 16 · Nuxt 4 · SvelteKit 2</span>
+      </div>
+
+      <h2 class="section-title">Dónde gana Astro 6 frente a Next.js 16, Nuxt 4 y WordPress tradicional</h2>
+      <p class="prose-wide">
+        En sitios informativos y blogs orientados al contenido, Astro suele alcanzar puntuaciones de <strong>95–100 en Lighthouse</strong> sin optimización manual porque su arquitectura de islas mantiene el JavaScript en cero por defecto. En cambio, Next.js 16 (con Turbopack como empaquetador estable y Cache Components con <code>"use cache"</code>) lidera cuando la aplicación exige lógica de servidor, sesiones de usuario o vistas previas complejas con Faust.js.
+      </p>
+
+      <div class="figure-card">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Gráfico Comparativo</span>
+            <span class="dossier-meta">Perfil de arquitectura por framework en 2026</span>
+          </div>
+          <div class="chip-group" role="group" aria-label="Métrica del gráfico">
+            <button type="button" class="chip-btn is-active" data-metric="js" aria-pressed="true">Ligereza de JS enviado</button>
+            <button type="button" class="chip-btn" data-metric="lighthouse" aria-pressed="false">Potencial Lighthouse base</button>
+            <button type="button" class="chip-btn" data-metric="wp_eco" aria-pressed="false">Madurez ecosistema WP</button>
+          </div>
+        </div>
+
+        <div class="chart-legend" id="chart-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--data-1);"></span> Astro 6 (Foco contenido)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--data-2);"></span> Next.js 16 / Nuxt 4 / SvelteKit 2</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--data-4);"></span> WordPress PHP tradicional</span>
+        </div>
+
+        <div class="chart-wrap">
+          <svg id="framework-chart" class="chart-svg" viewBox="0 0 760 270" role="img" aria-label="Comparativa visual de frameworks para WordPress">
+            <!-- Renderizado por JS -->
+          </svg>
+        </div>
+        <p class="metric-caption" id="chart-footnote" style="margin-top: var(--space-sm);">
+          Índice cualitativo basado en las comparativas de Forminit (2026), Medium Coders y Deseo Lab: Astro envía 0 KB de JS por defecto y delega la interactividad a islas aisladas.
+        </p>
+      </div>
+
+      <div class="table-wrap" role="region" aria-label="Matriz técnica de frameworks frontend en 2026">
+        <table>
+          <thead>
+            <tr>
+              <th>Criterio</th>
+              <th>Astro 6</th>
+              <th>Next.js 16</th>
+              <th>Nuxt 4</th>
+              <th>SvelteKit 2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>JS enviado al cliente</strong></td>
+              <td>Casi nulo (0 KB base)</td>
+              <td>Moderado (runtime React)</td>
+              <td>Moderado (runtime Vue)</td>
+              <td>Mínimo (compilado)</td>
+            </tr>
+            <tr>
+              <td><strong>Modelo de renderizado</strong></td>
+              <td>SSG + Islas + Live Collections</td>
+              <td>SSG / SSR / ISR / Cache Components</td>
+              <td>SSG / SSR / ISR</td>
+              <td>SSG / SSR</td>
+            </tr>
+            <tr>
+              <td><strong>Ecosistema WordPress</strong></td>
+              <td>Crecimiento rápido</td>
+              <td>El más amplio (Faust.js, starters)</td>
+              <td>Moderado</td>
+              <td>Más reducido</td>
+            </tr>
+            <tr>
+              <td><strong>Uso óptimo</strong></td>
+              <td>Sitios de contenido y SEO</td>
+              <td>Aplicaciones full-stack y SaaS</td>
+              <td>Equipos Vue</td>
+              <td>Paquetes mínimos con reactividad</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="fit-grid">
+        <div class="figure-card" style="border-top: 3px solid var(--positive);">
+          <span class="tag tag-pine">Cuándo SÍ elegir Astro</span>
+          <ul class="fit-list">
+            <li><span class="fit-marker tag-pine">SÍ</span><span>Sitios de marketing, blogs corporativos y portales de documentación.</span></li>
+            <li><span class="fit-marker tag-pine">SÍ</span><span>Proyectos centrados en contenido que persiguen 100/100 en Core Web Vitals.</span></li>
+            <li><span class="fit-marker tag-pine">SÍ</span><span>Landing pages estáticas con islas aisladas (calculadoras, filtros o formularios).</span></li>
+            <li><span class="fit-marker tag-pine">SÍ</span><span>Equipos que pueden trabajar con MDX, CMS Git o APIs desacopladas.</span></li>
+          </ul>
+        </div>
+        <div class="figure-card" style="border-top: 3px solid var(--error);">
+          <span class="tag tag-error">Cuándo NO elegir Astro</span>
+          <ul class="fit-list">
+            <li><span class="fit-marker tag-error">NO</span><span>Plataformas SaaS con autenticación compleja de usuarios (mejor Next.js + Clerk/Auth0).</span></li>
+            <li><span class="fit-marker tag-error">NO</span><span>Aplicaciones de facturación y suscripciones recurrentes (Next.js + Stripe o WooCommerce).</span></li>
+            <li><span class="fit-marker tag-error">NO</span><span>Paneles de control dinámicos con datos en tiempo real por usuario.</span></li>
+            <li><span class="fit-marker tag-error">NO</span><span>Flujos pesados de aplicación web interactiva en el lado del cliente.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 04: LA BRECHA DEL DESACOPLAMIENTO -->
+    <section id="sec-brechas" class="dossier-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">04</span>
+          <span class="dossier-pill">Brechas Operativas</span>
+        </div>
+        <span class="dossier-meta">Formularios · Edición · Plugins · Webhooks</span>
+      </div>
+
+      <h2 class="section-title">Qué deja de funcionar al apagar PHP y cómo sustituir cada plugin</h2>
+      <p class="prose-wide">
+        Un sitio estático en Astro no ejecuta PHP en tiempo de petición. Todo plugin de WordPress que genere interfaz o procese envíos en el servidor necesita un reemplazo explícito antes del lanzamiento: los formularios tradicionales (Contact Form 7, WPForms, Gravity Forms) se rompen por completo, la vista previa de <code>wp-admin</code> desaparece al no haber tema PHP y la edición de artículos requiere decidir cómo publicará marketing sin tocar código.
+      </p>
+
+      <div class="figure-card">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Configurador</span>
+            <span class="dossier-meta">Matriz de reemplazo de plugins WordPress</span>
+          </div>
+          <span class="dossier-meta" id="plugin-count-label">3 seleccionados</span>
+        </div>
+
+        <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">
+          Marca los plugins que hoy usa tu WordPress para generar el plan de sustitución en Astro:
+        </p>
+
+        <div class="plugin-grid" id="plugin-selector">
+          <label class="plugin-toggle">
+            <input type="checkbox" value="forms" checked>
+            <span>Formularios (CF7 / WPForms / Gravity)</span>
+          </label>
+          <label class="plugin-toggle">
+            <input type="checkbox" value="seo" checked>
+            <span>SEO (Yoast SEO / RankMath)</span>
+          </label>
+          <label class="plugin-toggle">
+            <input type="checkbox" value="search" checked>
+            <span>Buscador interno del sitio</span>
+          </label>
+          <label class="plugin-toggle">
+            <input type="checkbox" value="comments">
+            <span>Comentarios en artículos</span>
+          </label>
+          <label class="plugin-toggle">
+            <input type="checkbox" value="sitemap">
+            <span>Sitemap XML y Feed RSS</span>
+          </label>
+          <label class="plugin-toggle">
+            <input type="checkbox" value="builder">
+            <span>Constructor visual (Elementor / Divi)</span>
+          </label>
+        </div>
+
+        <div id="plugin-output" style="margin-top: var(--space-lg);" aria-live="polite">
+          <!-- Rellenado dinámicamente por JS -->
+        </div>
+      </div>
+
+      <div class="card-grid-2">
+        <div class="figure-card">
+          <span class="tag tag-warm">Formularios en Headless / Estático</span>
+          <h3 class="subhead" style="margin-top: var(--space-sm);">Tres salidas para el envío de datos</h3>
+          <p style="font-size: 0.9375rem;">
+            <strong>1. Endpoints REST de WP:</strong> CF7 o Gravity ofrecen rutas API, pero obligan al backend WordPress a recibir tráfico público y aumentan su superficie de ataque.<br>
+            <strong>2. Función <em>serverless</em> propia:</strong> Requiere programar almacenamiento, antispam, adjuntos, CSV y notificaciones.<br>
+            <strong>3. Backend de formularios headless (ej. Forminit):</strong> Independiente del hosting y de WordPress; valida tipos (RFC 5322, E.164), admite archivos de hasta 25 MB, soporta CDN sin servidor en Astro y cumple RGPD en la UE. En blogs personales también se recurre a incrustar widgets como Substack en el cierre de cada post.
+          </p>
+        </div>
+
+        <div class="figure-card">
+          <span class="tag tag-slate">Publicación post-migración</span>
+          <h3 class="subhead" style="margin-top: var(--space-sm);">¿Cómo publica el equipo sin <code>wp-admin</code>?</h3>
+          <p style="font-size: 0.9375rem;">
+            <strong>Opción A — Desarrolladores vía Git:</strong> Válido para blogs personales, pero crea un cuello de botella en equipos de marketing.<br>
+            <strong>Opción B — WordPress Headless + Webhooks:</strong> Los editores conservan su panel habitual y un <em>deploy hook</em> reconstruye Cloudflare Pages, Vercel o Netlify al pulsar «Publicar».<br>
+            <strong>Opción C — CMS basado en Git (ej. GitCMS):</strong> Añade un editor visual en navegador directamente sobre las colecciones Markdown del repositorio, con flujo de revisión previo y métricas de Search Console por página, sin mantener PHP ni MySQL.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 05: PROTOCOLO SIN PERDER SEO Y AUDITORÍA PERSISTENTE -->
+    <section id="sec-seo" class="dossier-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">05</span>
+          <span class="dossier-pill">Protocolo SEO</span>
+        </div>
+        <span class="dossier-meta">Inventario · 301 · Schema · llms.txt · Auditoría</span>
+      </div>
+
+      <h2 class="section-title">Rehacer la web desde cero y que para Google siga siendo la misma</h2>
+      <p class="prose-wide">
+        Google no evalúa la estética del diseño: lee URLs y las señales asociadas a cada una. La mayoría de rediseños pierden tráfico orgánico en las tres primeras semanas por cambios involuntarios que nadie detecta hasta que aparecen en Search Console. La regla de oro del método aplicado por Deseo Lab y GitCMS es invertir el orden: <strong>el SEO fija las fronteras antes de escribir la primera línea de código</strong>.
+      </p>
+
+      <div class="seo-trap-list">
+        <div class="layer-stack" role="group" aria-label="Errores silenciosos de migración SEO">
+          <button type="button" class="layer-btn is-trap-btn" data-trap="slash" aria-pressed="true">
+            <span class="index-num">E1</span>
+            <span>
+              <span class="layer-btn-title">URLs y barra final (trailing slash)</span>
+              <span class="layer-btn-sub">Cambios de slug o rutas /2024/05/ sin 301</span>
+            </span>
+          </button>
+          <button type="button" class="layer-btn is-trap-btn" data-trap="meta" aria-pressed="false">
+            <span class="index-num">E2</span>
+            <span>
+              <span class="layer-btn-title">Titles y metadescripciones perdidos</span>
+              <span class="layer-btn-sub">Campos de Yoast que no exporta el Markdown</span>
+            </span>
+          </button>
+          <button type="button" class="layer-btn is-trap-btn" data-trap="images" aria-pressed="false">
+            <span class="index-num">E3</span>
+            <span>
+              <span class="layer-btn-title">Imágenes rotas en /wp-content/uploads/</span>
+              <span class="layer-btn-sub">Error 404 al apagar el servidor antiguo</span>
+            </span>
+          </button>
+          <button type="button" class="layer-btn is-trap-btn" data-trap="redirects" aria-pressed="false">
+            <span class="index-num">E4</span>
+            <span>
+              <span class="layer-btn-title">Redirecciones 301 falsas en build estático</span>
+              <span class="layer-btn-sub">Meta refresh de Astro vs cabeceras del host</span>
+            </span>
+          </button>
+          <button type="button" class="layer-btn is-trap-btn" data-trap="ai_schema" aria-pressed="false">
+            <span class="index-num">E5</span>
+            <span>
+              <span class="layer-btn-title">Hreflang, JSON-LD y visibilidad en IA</span>
+              <span class="layer-btn-sub">Datos estructurados y archivo llms.txt</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="figure-card" id="trap-detail-panel" aria-live="polite">
+          <!-- Rellenado dinámicamente por JS -->
+        </div>
+      </div>
+
+      <!-- INTERACTIVE PERSISTENT MIGRATION CHECKLIST -->
+      <div class="figure-card" style="margin-top: var(--space-md);">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Auditoría Activa</span>
+            <span class="dossier-meta">Lista de verificación paso a paso (guardado automático)</span>
+          </div>
+          <span class="index-num" id="checklist-counter">0 / 12 completados</span>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" id="checklist-progressbar">
+          <div class="progress-fill" id="checklist-fill"></div>
+        </div>
+
+        <div class="checklist-toolbar">
+          <div class="control-field" style="min-width: 220px;">
+            <label class="control-label" for="sel-phase-filter">Filtrar por fase de migración</label>
+            <select class="select-input" id="sel-phase-filter">
+              <option value="all">Todas las fases (12 pasos)</option>
+              <option value="1">Fase 1: Inventario y frontera SEO</option>
+              <option value="2">Fase 2: Exportación y estructura Astro</option>
+              <option value="3">Fase 3: Control automático y reemplazos</option>
+              <option value="4">Fase 4: DNS y vigilancia post-lanzamiento</option>
+            </select>
+          </div>
+
+          <div class="chip-group">
+            <button type="button" class="btn-secondary" id="btn-export-audit">Exportar informe (.txt)</button>
+            <button type="button" class="btn-danger-ghost" id="btn-reset-audit" data-armed="false">Reiniciar auditoría</button>
+          </div>
+        </div>
+
+        <div class="checklist-items" id="checklist-container">
+          <!-- Renderizado por JS -->
+        </div>
+
+        <div class="note-row">
+          <div class="control-field">
+            <label class="control-label" for="input-audit-note">Nota del proyecto o dominio a migrar (se guarda en el informe)</label>
+            <input type="text" class="text-input" id="input-audit-note" placeholder="Ej.: blog-corporativo — mantener /%postname%/ y 301 en Cloudflare">
+          </div>
+          <button type="button" class="btn-primary" id="btn-save-note">Guardar nota</button>
+        </div>
+        <div class="status-feedback" id="audit-feedback" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 06: NOTAS DE CAMPO Y FUENTES -->
+    <section id="sec-fuentes" class="dossier-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">06</span>
+          <span class="dossier-pill">Notas de Campo &amp; Fuentes</span>
+        </div>
+        <span class="dossier-meta">Experiencia real · Referencias documentales</span>
+      </div>
+
+      <h2 class="section-title">Lecciones prácticas en producción y documentación de referencia</h2>
+
+      <div class="aside-box">
+        <p style="margin-bottom: var(--space-sm);">
+          <strong>Lo que enseña la práctica directa:</strong> En migraciones en vivo asistidas por Claude Code (como el paso de un blog basado en Genesis/WordPress documentado por Juanpol DI), el grueso del esfuerzo no está en mover los textos, sino en refinar detalles de interfaz —índices visuales laterales solo en escritorio (&ge;1280 px) con desplazamiento oculto y <em>fade out</em>, coherencia entre modo claro y oscuro, reemplazo de widgets de comentarios por llamadas a la acción hacia newsletter y pruebas reales en Firefox/Safari—. Cuando el SEO y la lista de URLs se definen antes de programar la primera plantilla, el cambio de plataforma deja de ser un riesgo orgánico y se convierte en una mejora directa de velocidad, seguridad y coste operativo.
+        </p>
+      </div>
+
+      <div class="sources-grid" aria-label="Fuentes consultadas">
+        <div class="source-item">
+          <span class="source-title">Headless WordPress &amp; Astro / Migrando desde WordPress</span>
+          <span class="metric-caption">Documentación oficial de integración REST, parámetros _fields/_embed, getStaticPaths y herramientas de exportación.</span>
+          <span class="source-domain">docs.astro.build</span>
+        </div>
+        <div class="source-item">
+          <span class="source-title">Headless WordPress in 2026: Build-to-Deploy Guide</span>
+          <span class="metric-caption">Oguz Kose (2026). Evolución de WordPress 7.0, WPGraphQL 2.x, Astro 6, costes, seguridad y gestión de formularios.</span>
+          <span class="source-domain">forminit.com</span>
+        </div>
+        <div class="source-item">
+          <span class="source-title">How to Set Up WordPress as a Headless CMS</span>
+          <span class="metric-caption">Iain Poulson (2026). Modelado de datos con ACF, bloques Gutenberg, Faust.js y criterios de decisión.</span>
+          <span class="source-domain">advancedcustomfields.com</span>
+        </div>
+        <div class="source-item">
+          <span class="source-title">WordPress to Astro Migration: A Step-by-Step Guide</span>
+          <span class="metric-caption">Waishnav (2026). Proceso en 8 pasos, esquemas Zod en Astro 5+, redirecciones 301 en host y publicación vía GitCMS.</span>
+          <span class="source-domain">gitcms.dev</span>
+        </div>
+        <div class="source-item">
+          <span class="source-title">Migrar de WordPress a Astro sin perder SEO: nuestro método</span>
+          <span class="metric-caption">Rubén R. (2026). Inventario previo, puerta automática de despliegue, rutas /wp-content/uploads/, JSON-LD y llms.txt.</span>
+          <span class="source-domain">deseolab.com</span>
+        </div>
+        <div class="source-item">
+          <span class="source-title">Migración a Astro, streaming en directo y límites del framework</span>
+          <span class="metric-caption">Medium Coders (casos en CDN y 0 KB JS), Juanpol DI (migración en directo con Claude Code) y CodeWheel AI (adecuación Astro vs Next.js).</span>
+          <span class="source-domain">mediumcoders.com · YouTube Juanpol DI · CodeWheel AI</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         DATA MODELS (backtick literals for safety)
+         ========================================================= */
+      var DIAGNOSTIC_PROFILES = {
+        static: {
+          cssClass: `verdict-static`,
+          tagClass: `tag-pine`,
+          tagText: `Migración Estática Completa (Markdown + Astro 6)`,
+          title: `Apaga WordPress y migra tu contenido a Astro con Content Collections`,
+          summary: `Para sitios de contenido, blogs o webs corporativas donde el equipo maneja Git, agentes de código o un CMS visual ligero sobre el repositorio, mantener PHP y MySQL añade costes y riesgo sin aportar ventajas.`,
+          bullets: [
+            `Exporta entradas con wordpress-export-to-markdown y valida el frontmatter con Zod en src/content.config.ts.`,
+            `Despliegue en CDN global (Cloudflare Pages, Vercel o Netlify) con HTML preconstruido y 0 KB de JS base.`,
+            `Coste de servidor casi nulo y eliminación total de parches de seguridad en wp-login.php o XML-RPC.`,
+            `Si editores no técnicos necesitan publicar, coloca un CMS Git visual (como GitCMS) encima del repositorio.`
+          ]
+        },
+        headless: {
+          cssClass: `verdict-headless`,
+          tagClass: `tag-slate`,
+          tagText: `WordPress Headless + Astro 6`,
+          title: `Conserva WordPress como backend API y reconstruye la vista en Astro`,
+          summary: `Es la arquitectura indicada cuando los editores dependen de wp-admin, usas ACF para modelado estructurado o distribuyes contenido hacia múltiples canales y automatizaciones IA/MCP.`,
+          bullets: [
+            `Usa WPGraphQL 2.x (con WPGraphQL for ACF y Smart Cache) o la REST API con _fields y _embed.`,
+            `Dimensiona el hosting WordPress solo para tráfico API y editorial (Cloudways ~$11/mes, WP Engine ~$20/mes o Kinsta ~$35/mes).`,
+            `Configura webhooks de publicación para disparar reconstrucciones automáticas en tu CDN y activa el plugin Headless Mode.`,
+            `Asegura el backend desactivando XML-RPC, restringiendo wp-admin por IP/VPN y adoptando tokens de WordPress 7.0.`
+          ]
+        },
+        hybrid: {
+          cssClass: `verdict-hybrid`,
+          tagClass: `tag-warm`,
+          tagText: `Arquitectura Híbrida Incremental`,
+          title: `Migra primero las secciones críticas manteniendo el resto en WordPress`,
+          summary: `Cuando existe un núcleo complejo que aún depende de temas PHP o no es viable reescribirlo todo de golpe, puedes servir en Astro las páginas de mayor tráfico (blog, landings o catálogo) mediante reglas de enrutamiento en el CDN.`,
+          bullets: [
+            `Reduce el riesgo operativo y permite medir mejoras de Core Web Vitals y conversión antes de completar el traspaso.`,
+            `Mantén un inventario estricto de URLs y cabeceras canónicas entre ambos entornos para evitar contenido duplicado.`,
+            `Sustituye progresivamente los formularios acoplados a PHP por endpoints independientes o servicios headless.`
+          ]
+        },
+        stay: {
+          cssClass: `verdict-stay`,
+          tagClass: `tag-error`,
+          tagText: `Permanecer en WordPress o elegir Next.js`,
+          title: `No migres este proyecto a un sitio estático en Astro`,
+          summary: `Los sitios donde los plugins son el negocio (WooCommerce, membresías, cursos) o donde el cliente exige diseñar layouts libres en un maquetador visual (Elementor/Divi) sufren al pasar a Astro, que carece de constructor visual de páginas.`,
+          bullets: [
+            `Si es un SaaS con autenticación, suscripciones Stripe o paneles en tiempo real, Next.js 16 + React es mejor alternativa.`,
+            `Si el cliente no tiene equipo frontend y edita diseños con Elementor/Divi, un WordPress bien cacheado ofrece mayor retorno.`,
+            `Migrar a la fuerza aplicaciones completas implica reingeniería (re-platforming), no una simple migración web.`
+          ]
+        }
+      };
+
+      var ARCHITECTURE_LAYERS = {
+        content: {
+          pill: `Capa 1 · Origen de Datos`,
+          title: `WordPress 7.0 como repositorio estructurado o archivos Markdown`,
+          desc: `En modo headless, WordPress permanece intacto para los editores en wp-admin, pero sin tema PHP público. La clave del éxito según ACF es abandonar el bloque WYSIWYG único y modelar componentes reales mediante Custom Post Types y campos estructurados (Group, Repeater, Relationship) versionados con ACF Local JSON.`,
+          items: [
+            `Plugins compatibles (datos): ACF, Yoast SEO / RankMath, Custom Post Type UI, WooCommerce datos, WPGraphQL Smart Cache.`,
+            `Plugins incompatibles (visuales): Elementor, Divi, galerías y sliders que generan HTML acoplado.`,
+            `Alternativa estática: archivos .md / .mdx locales tras exportar con wordpress-export-to-markdown.`
+          ]
+        },
+        api: {
+          pill: `Capa 2 · Contrato de Datos`,
+          title: `WP REST API, WPGraphQL 2.x o Content Layer con Zod`,
+          desc: `WordPress expone de serie rutas bajo /wp-json/wp/v2/ sin configuración previa. Sin embargo, para modelos relacionales complejos en 2026 se prefiere WPGraphQL 2.x (plugin canónico oficial) porque pide exactamente los campos necesarios en una única consulta y reduce entre un 60 % y un 80 % las consultas a MySQL.`,
+          items: [
+            `REST API nativa: ideal para arranques rápidos; usa _fields para recortar peso y _embed para traer multimedia.`,
+            `WPGraphQL 2.x: soporta consultas persistidas automáticas, directivas @cacheControl por campo y federación.`,
+            `WordPress 7.0: suma la Abilities API (tokens por capacidad) y adaptador MCP para agentes editoriales.`
+          ]
+        },
+        render: {
+          pill: `Capa 3 · Frontend Astro 6`,
+          title: `HTML estático por defecto e hidratación selectiva por islas`,
+          desc: `Astro 6 (marzo 2026) genera HTML puro en tiempo de build con 0 KB de JavaScript por defecto. Cuando una página necesita un cotizador, filtro o formulario, solo esa «isla» hidrata código cliente. Sus Live Content Collections permiten además consultar datos frescos del CMS sin reconstruir todo el sitio.`,
+          items: [
+            `getStaticPaths(): genera en compilación todas las rutas dinámicas [slug].astro desde la API o colección.`,
+            `Vite 7 Environment API: el servidor de desarrollo local ejecuta el mismo código que producción (workerd).`,
+            `Seguridad integrada: soporte estable de Content Security Policy (CSP) con hash automático de scripts y estilos.`
+          ]
+        },
+        delivery: {
+          pill: `Capa 4 · Edge, Red y Formularios`,
+          title: `Distribución en CDN global y desacoplamiento de formularios`,
+          desc: `Al servir archivos estáticos desde más de 300 nodos Edge (Cloudflare Pages, Vercel o Netlify), desaparecen la base de datos expuesta y las rutas de ataque como wp-login.php. Los formularios se conectan a un backend independiente (como Forminit) o funciones serverless.`,
+          items: [
+            `Cloudflare Pages: integración nativa con Astro 6 tras la adquisición de 2026, ancho de banda ilimitado y runtime workerd.`,
+            `Webhooks de publicación: cada guardado o publicación en WordPress dispara un POST de reconstrucción en el host.`,
+            `Endurecimiento obligatorio: desactivar XML-RPC, aplicar HTTPS estricto y restringir wp-admin por IP o VPN.`
+          ]
+        }
+      };
+
+      var CODE_EXAMPLES = {
+        rest: {
+          filename: `src/pages/dinos/[slug].astro`,
+          tag: `WordPress Headless · REST API + _embed`,
+          desc: `Con la REST API nativa de WordPress no necesitas plugins ni autenticación para leer contenido público. Usar _embed incluye la imagen destacada en la misma respuesta, evitando peticiones encadenadas.`,
+          code: `---\nimport Layout from "../../layouts/Layout.astro";\n\nexport async function getStaticPaths() {\n  const res = await fetch(\n    "https://example.com/wp-json/wp/v2/dinos?_fields=slug,title,content&_embed"\n  );\n  const posts = await res.json();\n\n  return posts.map((post) => ({\n    params: { slug: post.slug },\n    props: { post }\n  }));\n}\n\nconst { post } = Astro.props;\nconst media = post._embedded?.["wp:featuredmedia"]?.[0];\nconst imgUrl = media?.media_details?.sizes?.medium?.source_url;\n---\n\n<Layout title={post.title.rendered}>\n  <article>\n    {imgUrl && <img src={imgUrl} alt="" />}\n    <h1 set:html={post.title.rendered} />\n    <Fragment set:html={post.content.rendered} />\n  </article>\n</Layout>`
+        },
+        collections: {
+          filename: `src/content.config.ts`,
+          tag: `Migración Estática · Astro 5/6 Content Collections`,
+          desc: `Si exportas WordPress a Markdown (npx wordpress-export-to-markdown --post-folders=false --save-images=all), defines un esquema estricto con Zod. Si un post olvida su fecha o título, Astro detiene el build indicando el archivo exacto.`,
+          code: `import { defineCollection } from "astro:content";\nimport { glob } from "astro/loaders";\nimport { z } from "astro/zod";\n\nconst blog = defineCollection({\n  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),\n  schema: z.object({\n    title: z.string(),\n    description: z.string().optional(),\n    pubDate: z.coerce.date(),\n    categories: z.array(z.string()).default([]),\n    tags: z.array(z.string()).default([]),\n    coverImage: z.string().optional()\n  })\n});\n\nexport const collections = { blog };`
+        },
+        routing: {
+          filename: `astro.config.mjs + src/pages/[slug].astro`,
+          tag: `Preservación de URLs · Permalinks /%postname%/`,
+          desc: `WordPress termina sus rutas con barra final (/). Configurar trailingSlash: "always" y servir desde la raíz [slug].astro garantiza que /mi-articulo/ conserve exactamente la misma dirección canónica que tenía en WordPress.`,
+          code: `// astro.config.mjs\nimport { defineConfig } from "astro/config";\nimport sitemap from "@astrojs/sitemap";\n\nexport default defineConfig({\n  site: "https://example.com",\n  trailingSlash: "always",\n  integrations: [sitemap()]\n});\n\n// En src/pages/[slug].astro: el nombre de archivo\n// mi-articulo.md se convierte en post.id -> /mi-articulo/`
+        }
+      };
+
+      var CHART_METRICS = {
+        js: {
+          unit: `Índice de ligereza (100 = 0 KB de JS enviado por defecto)`,
+          footnote: `Astro 6 envía HTML estático sin runtime JS por defecto; SvelteKit compila en build; Next.js 16 y Nuxt 4 envían runtime de React/Vue; WordPress tradicional suele cargar jQuery y scripts de plugins.`,
+          bars: [
+            { label: `Astro 6`, value: 98, note: `~0 KB base`, color: `var(--data-1)` },
+            { label: `SvelteKit 2`, value: 86, note: `Mínimo`, color: `var(--data-2)` },
+            { label: `Next.js 16`, value: 68, note: `Moderado`, color: `var(--data-2)` },
+            { label: `Nuxt 4`, value: 66, note: `Moderado`, color: `var(--data-2)` },
+            { label: `WordPress PHP`, value: 42, note: `Alto (plugins)`, color: `var(--data-4)` }
+          ]
+        },
+        lighthouse: {
+          unit: `Puntuación típica de rendimiento en sitios de contenido (0–100)`,
+          footnote: `Datos de Deseo Lab (100/100/100/100 tras migrar de WP a Astro) y Forminit 2026 (95–100 en Lighthouse para Astro sin optimización extra frente a carga dinámica en PHP).`,
+          bars: [
+            { label: `Astro 6`, value: 99, note: `95–100 pts`, color: `var(--data-1)` },
+            { label: `SvelteKit 2`, value: 93, note: `90–96 pts`, color: `var(--data-2)` },
+            { label: `Next.js 16`, value: 91, note: `88–95 pts`, color: `var(--data-2)` },
+            { label: `Nuxt 4`, value: 89, note: `85–93 pts`, color: `var(--data-2)` },
+            { label: `WordPress PHP`, value: 64, note: `Variable/cache`, color: `var(--data-4)` }
+          ]
+        },
+        wp_eco: {
+          unit: `Madurez de plantillas, tutoriales y soporte directo para WP (0–100)`,
+          footnote: `Next.js conserva el ecosistema headless WordPress más grande (incluyendo Faust.js); Astro crece rápidamente con guía oficial REST/WPGraphQL y Content Layer.`,
+          bars: [
+            { label: `Next.js 16`, value: 96, note: `El mayor`, color: `var(--data-2)` },
+            { label: `Astro 6`, value: 82, note: `Crecimiento rápido`, color: `var(--data-1)` },
+            { label: `Nuxt 4`, value: 65, note: `Moderado`, color: `var(--data-2)` },
+            { label: `SvelteKit 2`, value: 48, note: `Menor`, color: `var(--data-2)` },
+            { label: `WordPress PHP`, value: 100, note: `Nativo`, color: `var(--data-4)` }
+          ]
+        }
+      };
+
+      var PLUGIN_REPLACEMENTS = {
+        forms: {
+          name: `Formularios (CF7 / WPForms / Gravity)`,
+          status: `Reemplazo obligatorio`,
+          tagClass: `tag-warm`,
+          solution: `Usa un backend de formularios headless (Forminit con validación RFC 5322/E.164, archivos de hasta 25 MB y sin dependencias PHP) o una función serverless en Cloudflare/Vercel/Netlify. Para newsletters sencillos, incrusta el widget de Substack o tu proveedor.`
+        },
+        seo: {
+          name: `SEO (Yoast SEO / RankMath)`,
+          status: `Inyección en <head>`,
+          tagClass: `tag-slate`,
+          solution: `En modo headless, expón los metadatos por API e inyéctalos en el Layout de Astro. En migración estática, extrae _yoast_wpseo_title y _yoast_wpseo_metadesc del XML al frontmatter de cada Markdown y genera JSON-LD en tu plantilla.`
+        },
+        search: {
+          name: `Buscador interno`,
+          status: `Índice estático en build`,
+          tagClass: `tag-pine`,
+          solution: `Sustituye las consultas SQL de búsqueda por Pagefind: genera un índice estático ligero al compilar Astro, funcionando sin servidor ni base de datos.`
+        },
+        comments: {
+          name: `Comentarios`,
+          status: `Servicio externo o retiro`,
+          tagClass: `tag-slate`,
+          solution: `Un sitio estático no guarda comentarios en MySQL. Exporta el histórico si aporta valor y elige un servicio de comentarios alojado (Giscus, Disqus) o redirige la conversación hacia newsletter y contacto.`
+        },
+        sitemap: {
+          name: `Sitemap XML y Feed RSS`,
+          status: `Integraciones oficiales`,
+          tagClass: `tag-pine`,
+          solution: `Instala @astrojs/sitemap y @astrojs/rss para generar /sitemap-index.xml y /rss.xml automáticamente en cada build, configurando un 301 desde el antiguo /feed/ de WordPress.`
+        },
+        builder: {
+          name: `Constructor visual (Elementor / Divi)`,
+          status: `Alerta crítica de arquitectura`,
+          tagClass: `tag-error`,
+          solution: `Los shortcodes y wrappers HTML de Elementor/Divi quedan como texto residual al exportar y no funcionan en headless. No copies ese HTML a Astro: reconstruye componentes limpios o evalúa si conviene permanecer en WordPress.`
+        }
+      };
+
+      var SEO_TRAPS = {
+        slash: {
+          tag: `Error silencioso #1`,
+          title: `Rutas que cambian sin previo aviso ni barra final`,
+          problem: `El nuevo sitio genera rutas como /blog/mi-post o /mi-post sin barra final (/), mientras WordPress usaba /mi-post/ o fechas /2024/05/mi-post/. Google interpreta que la página antigua ha desaparecido y desploma sus impresiones tres semanas después.`,
+          fix: `Exporta todas las URLs desde /wp-sitemap.xml o /sitemap_index.xml, cruza con Search Console (incluyendo categorías, etiquetas y paginación /page/2/), fija trailingSlash: "always" en astro.config.mjs y conserva los mismos slugs.`
+        },
+        meta: {
+          tag: `Error silencioso #2`,
+          title: `Desaparición de <title> y meta descriptions de Yoast`,
+          problem: `Herramientas como wordpress-export-to-markdown extraen título y contenido, pero dejan atrás _yoast_wpseo_title y _yoast_wpseo_metadesc en el XML. Al publicar, todas las páginas heredan títulos genéricos y cae el CTR en resultados.`,
+          fix: `Extrae los metadatos SEO desde el XML exportado o desde las páginas en vivo hacia el frontmatter de cada Markdown, y guarda una «ficha SEO» inmutable por URL para comparar antes de publicar.`
+        },
+        images: {
+          tag: `Error silencioso #3`,
+          title: `Errores 404 masivos en /wp-content/uploads/…`,
+          problem: `Las rutas antiguas de imágenes en WordPress están indexadas en Google Imágenes, incrustadas en boletines enviados y enlazadas por terceros. Si apagas WordPress o cambias todas las rutas, todas devuelven 404.`,
+          fix: `Copia los archivos originales manteniendo exactamente su ruta /wp-content/uploads/AAAA/MM/archivo.jpg dentro de public/ en Astro (además de servir versiones optimizadas en las plantillas nuevas).`
+        },
+        redirects: {
+          tag: `Error silencioso #4`,
+          title: `Redirecciones con <meta refresh> en lugar de código 301 real`,
+          problem: `En compilaciones puramente estáticas, la opción redirects de Astro escribe páginas HTML con etiquetas meta refresh en vez de responder con un código HTTP 301 real del servidor.`,
+          fix: `Configura siempre el mapa de redirecciones 301 directamente en la capa de hosting/CDN (archivo _redirects en Cloudflare Pages/Netlify o vercel.json) para /feed/, categorías eliminadas o URLs antiguas.`
+        },
+        ai_schema: {
+          tag: `Error silencioso #5`,
+          title: `Pérdida de hreflang, Schema JSON-LD y visibilidad en asistentes IA`,
+          problem: `En sitios multilingües, olvidar un enlace recíproco hreflang rompe la agrupación de idiomas. Además, eliminar los plugins de SEO borra el JSON-LD que sustentaba fragmentos enriquecidos y respuestas de asistentes de IA.`,
+          fix: `Incluye validación automática de hreflang y tipos de Schema (Organización, Artículo, FAQ, Migas de pan) en JSON-LD en el proceso de build, y añade un índice /llms.txt en texto plano para modelos de lenguaje.`
+        }
+      };
+
+      var AUDIT_CHECKLIST = [
+        { id: `chk_1`, phase: `1`, title: `Rastrear todas las URLs públicas en wp-sitemap.xml y Search Console`, detail: `Incluye páginas de servicio, artículos, autores, categorías, etiquetas, /feed/ y archivos paginados /page/2/.` },
+        { id: `chk_2`, phase: `1`, title: `Guardar la ficha SEO inmutable de cada URL`, detail: `Registra ruta exacta con barra final, <title>, meta description, canonical, robots, hreflang y esquemas JSON-LD.` },
+        { id: `chk_3`, phase: `1`, title: `Documentar la estructura de enlaces permanentes y lista de plugins`, detail: `Verifica en Ajustes → Enlaces permanentes si usas /%postname%/ o fechas, y anota cada plugin visible para el visitante.` },
+        { id: `chk_4`, phase: `2`, title: `Exportar XML completo y convertir o conectar por API`, detail: `Ejecuta wordpress-export-to-markdown limpiando shortcodes residuales [gallery] o wrappers, o configura WPGraphQL / REST.` },
+        { id: `chk_5`, phase: `2`, title: `Conservar los archivos en /wp-content/uploads/… sin romper enlaces`, detail: `Descarga todas las imágenes y mantén sus rutas históricas accesibles en public/ antes de apagar el servidor WordPress.` },
+        { id: `chk_6`, phase: `2`, title: `Separar mejoras SEO deliberadas de la migración técnica`, detail: `Anota aparte los títulos o descripciones que quieres optimizar para que no se confundan con regresiones accidentales.` },
+        { id: `chk_7`, phase: `3`, title: `Configurar puerta de comprobación automática antes de publicar`, detail: `Script en build que compare cada ruta nueva contra el inventario: si falta un title, hreflang o schema, bloquea el despliegue.` },
+        { id: `chk_8`, phase: `3`, title: `Sustituir formularios, buscador, sitemap/RSS y crear 301 en el host`, detail: `Conecta Forminit/serverless, Pagefind, @astrojs/sitemap y configura redirecciones 301 reales en Cloudflare, Vercel o Netlify.` },
+        { id: `chk_9`, phase: `3`, title: `Preparar datos estructurados JSON-LD y archivo llms.txt`, detail: `Asegura esquemas semánticos completos y un índice legible en texto plano para motores de búsqueda e IA generativa.` },
+        { id: `chk_10`, phase: `4`, title: `Definir el flujo de edición post-lanzamiento para el equipo`, detail: `Configura webhooks de publicación si sigues en headless, o un CMS Git visual (GitCMS) si pasaste a Markdown.` },
+        { id: `chk_11`, phase: `4`, title: `Probar el entorno preview en móvil, escritorio y navegadores (Chrome/Firefox/Safari)`, detail: `Valida respuesta HTTP 200 en todas las URLs del inventario y realiza al menos un envío de prueba por cada formulario.` },
+        { id: `chk_12`, phase: `4`, title: `Cambiar DNS manteniendo WordPress como respaldo temporal y vigilar Search Console`, detail: `Envía el nuevo sitemap y monitoriza errores 404 e impresiones durante las semanas siguientes antes de dar de baja el hosting antiguo.` }
+      ];
+
+      /* =========================================================
+         PERSISTENT APPLICATION STATE
+         ========================================================= */
+      var appState = {
+        diagSite: `content`,
+        diagTeam: `devs`,
+        diagPriority: `speed`,
+        activeLayer: `content`,
+        activeCode: `rest`,
+        activeMetric: `js`,
+        activeTrap: `slash`,
+        plugins: [`forms`, `seo`, `search`],
+        checkedIds: [],
+        phaseFilter: `all`,
+        projectNote: ``
+      };
+
+      async function saveState(feedbackMsg) {
+        var badge = document.getElementById(`saved-status-badge`);
+        if (badge) badge.textContent = `Estado: Guardado en sesión`;
+        if (feedbackMsg) {
+          var fb = document.getElementById(`audit-feedback`);
+          if (fb) fb.textContent = feedbackMsg;
+        }
+        try {
+          if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+            await window.notebookAppApi.setAppState(appState);
+          }
+        } catch (err) {
+          /* Fallback silencioso si no hay contenedor host */
+        }
+      }
+
+      /* =========================================================
+         RENDERERS
+         ========================================================= */
+      function computeDiagnostic() {
+        var site = appState.diagSite;
+        var team = appState.diagTeam;
+        var prio = appState.diagPriority;
+
+        if (site === `commerce` || site === `builder` || (team === `no_tech` && prio !== `speed`)) {
+          return DIAGNOSTIC_PROFILES.stay;
+        }
+        if (prio === `incremental`) {
+          return DIAGNOSTIC_PROFILES.hybrid;
+        }
+        if (team === `wp_loyal` || prio === `omnichannel` || (site === `editorial` && team !== `devs`)) {
+          return DIAGNOSTIC_PROFILES.headless;
+        }
+        return DIAGNOSTIC_PROFILES.static;
+      }
+
+      function renderDiagnostic() {
+        var out = document.getElementById(`diag-output`);
+        var badge = document.getElementById(`diag-badge`);
+        if (!out) return;
+        var profile = computeDiagnostic();
+        if (badge) {
+          badge.className = `tag ` + profile.tagClass;
+          badge.textContent = profile.tagText;
+        }
+        var itemsHtml = profile.bullets.map(function (b) {
+          return `<li>` + b + `</li>`;
+        }).join(``);
+
+        out.innerHTML = `
+          <div class="verdict-box ${profile.cssClass}">
+            <h3 class="subhead">${profile.title}</h3>
+            <p style="margin-bottom: var(--space-sm); font-size: 0.9375rem;">${profile.summary}</p>
+          </div>
+          <div class="metric-label">Acciones e implicaciones clave</div>
+          <ul class="verdict-list">${itemsHtml}</ul>
+        `;
+      }
+
+      function renderLayerDetail() {
+        var panel = document.getElementById(`layer-detail-panel`);
+        if (!panel) return;
+        var data = ARCHITECTURE_LAYERS[appState.activeLayer] || ARCHITECTURE_LAYERS.content;
+        var itemsHtml = data.items.map(function (item) {
+          return `<li>${item}</li>`;
+        }).join(``);
+
+        panel.innerHTML = `
+          <span class="tag tag-warm">${data.pill}</span>
+          <h3 class="subhead" style="margin-top: var(--space-sm);">${data.title}</h3>
+          <p style="font-size: 0.9375rem;">${data.desc}</p>
+          <div class="aside-box" style="margin-top: var(--space-md);">
+            <div class="metric-label">Piezas y decisiones de esta capa</div>
+            <ul class="verdict-list">${itemsHtml}</ul>
+          </div>
+        `;
+
+        var btns = document.querySelectorAll(`.layer-btn[data-layer]`);
+        btns.forEach(function (btn) {
+          var isMatch = btn.getAttribute(`data-layer`) === appState.activeLayer;
+          btn.setAttribute(`aria-pressed`, isMatch ? `true` : `false`);
+        });
+      }
+
+      function renderCodePanel() {
+        var data = CODE_EXAMPLES[appState.activeCode] || CODE_EXAMPLES.rest;
+        var elDesc = document.getElementById(`code-explanation`);
+        var elFile = document.getElementById(`code-filename`);
+        var elTag = document.getElementById(`code-stack-tag`);
+        var elCode = document.getElementById(`code-content`);
+
+        if (elDesc) elDesc.textContent = data.desc;
+        if (elFile) elFile.textContent = data.filename;
+        if (elTag) elTag.textContent = data.tag;
+        if (elCode) elCode.textContent = data.code;
+
+        var btns = document.querySelectorAll(`[data-code]`);
+        btns.forEach(function (btn) {
+          var active = btn.getAttribute(`data-code`) === appState.activeCode;
+          btn.setAttribute(`aria-pressed`, active ? `true` : `false`);
+          btn.classList.toggle(`is-active`, active);
+        });
+      }
+
+      function renderFrameworkChart() {
+        var svg = document.getElementById(`framework-chart`);
+        var footnote = document.getElementById(`chart-footnote`);
+        if (!svg) return;
+
+        var metric = CHART_METRICS[appState.activeMetric] || CHART_METRICS.js;
+        if (footnote) footnote.textContent = metric.footnote;
+
+        var maxW = 430;
+        var startX = 165;
+        var startY = 36;
+        var rowH = 44;
+        var barH = 22;
+
+        var gridLines = [0, 25, 50, 75, 100].map(function (tick) {
+          var gx = startX + (tick / 100) * maxW;
+          return `
+            <line x1="${gx}" y1="24" x2="${gx}" y2="245" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="3 3" />
+            <text x="${gx}" y="262" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">${tick}</text>
+          `;
+        }).join(``);
+
+        var rows = metric.bars.map(function (b, idx) {
+          var y = startY + idx * rowH;
+          var w = Math.max(4, (b.value / 100) * maxW);
+          return `
+            <text x="${startX - 14}" y="${y + 15}" text-anchor="end" fill="var(--on-surface)" font-family="var(--font-body)" font-weight="600" font-size="13">${b.label}</text>
+            <rect x="${startX}" y="${y}" width="${maxW}" height="${barH}" rx="3" fill="var(--surface-container)" />
+            <rect x="${startX}" y="${y}" width="${w}" height="${barH}" rx="3" fill="${b.color}" />
+            <text x="${startX + w + 10}" y="${y + 15}" fill="var(--on-surface)" font-family="var(--font-label)" font-weight="600" font-size="12">${b.value} · ${b.note}</text>
+          `;
+        }).join(``);
+
+        svg.innerHTML = `
+          <text x="${startX}" y="14" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">${metric.unit}</text>
+          ${gridLines}
+          <line x1="${startX}" y1="24" x2="${startX}" y2="245" stroke="var(--on-surface)" stroke-width="1.5" />
+          ${rows}
+        `;
+
+        var btns = document.querySelectorAll(`[data-metric]`);
+        btns.forEach(function (btn) {
+          var active = btn.getAttribute(`data-metric`) === appState.activeMetric;
+          btn.setAttribute(`aria-pressed`, active ? `true` : `false`);
+          btn.classList.toggle(`is-active`, active);
+        });
+      }
+
+      function renderPluginReplacements() {
+        var out = document.getElementById(`plugin-output`);
+        var countEl = document.getElementById(`plugin-count-label`);
+        if (!out) return;
+
+        var selected = appState.plugins || [];
+        if (countEl) countEl.textContent = selected.length + ` seleccionados`;
+
+        if (selected.length === 0) {
+          out.innerHTML = `
+            <div class="aside-box">
+              <p style="margin: 0;"><strong>Sin plugins seleccionados.</strong> Marca al menos un tipo de plugin arriba (como Formularios o SEO) para ver su equivalente exacto en Astro.</p>
+            </div>
+          `;
+          return;
+        }
+
+        var cardsHtml = selected.map(function (key) {
+          var item = PLUGIN_REPLACEMENTS[key];
+          if (!item) return ``;
+          return `
+            <div class="figure-card" style="padding: var(--space-md);">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs); align-items: center; margin-bottom: var(--space-xs);">
+                <strong style="font-size: 0.9375rem;">${item.name}</strong>
+                <span class="tag ${item.tagClass}">${item.status}</span>
+              </div>
+              <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant); line-height: 1.5;">${item.solution}</p>
+            </div>
+          `;
+        }).join(``);
+
+        out.innerHTML = `<div class="card-grid-2">${cardsHtml}</div>`;
+      }
+
+      function renderTrapDetail() {
+        var panel = document.getElementById(`trap-detail-panel`);
+        if (!panel) return;
+        var trap = SEO_TRAPS[appState.activeTrap] || SEO_TRAPS.slash;
+
+        panel.innerHTML = `
+          <span class="tag tag-error">${trap.tag}</span>
+          <h3 class="subhead" style="margin-top: var(--space-sm);">${trap.title}</h3>
+          <p style="font-size: 0.9375rem;"><strong>Por qué cae el tráfico:</strong> ${trap.problem}</p>
+          <div class="aside-box" style="margin-top: var(--space-md); border-top-color: var(--positive);">
+            <div class="metric-label" style="color: var(--positive);">Solución del protocolo</div>
+            <p style="margin: var(--space-xs) 0 0; font-size: 0.9375rem;">${trap.fix}</p>
+          </div>
+        `;
+
+        var btns = document.querySelectorAll(`.is-trap-btn[data-trap]`);
+        btns.forEach(function (btn) {
+          var active = btn.getAttribute(`data-trap`) === appState.activeTrap;
+          btn.setAttribute(`aria-pressed`, active ? `true` : `false`);
+        });
+      }
+
+      function renderChecklist() {
+        var container = document.getElementById(`checklist-container`);
+        var counter = document.getElementById(`checklist-counter`);
+        var fill = document.getElementById(`checklist-fill`);
+        var bar = document.getElementById(`checklist-progressbar`);
+        if (!container) return;
+
+        var total = AUDIT_CHECKLIST.length;
+        var doneCount = appState.checkedIds.length;
+        var pct = Math.round((doneCount / total) * 100);
+
+        if (counter) counter.textContent = doneCount + ` / ` + total + ` completados`;
+        if (fill) fill.style.width = pct + `%`;
+        if (bar) bar.setAttribute(`aria-valuenow`, String(doneCount));
+
+        var filtered = AUDIT_CHECKLIST.filter(function (item) {
+          return appState.phaseFilter === `all` || item.phase === appState.phaseFilter;
+        });
+
+        container.innerHTML = filtered.map(function (item) {
+          var isChecked = appState.checkedIds.indexOf(item.id) !== -1;
+          return `
+            <label class="check-row ${isChecked ? `is-done` : ``}">
+              <input type="checkbox" class="audit-checkbox" data-id="${item.id}" ${isChecked ? `checked` : ``}>
+              <span>
+                <span class="check-title"><span class="metric-label" style="margin-right: var(--space-xs);">Fase ${item.phase}</span> · ${item.title}</span>
+                <span class="check-detail">${item.detail}</span>
+              </span>
+            </label>
+          `;
+        }).join(``);
+      }
+
+      function syncControlsFromState() {
+        var elSite = document.getElementById(`sel-site-type`);
+        var elTeam = document.getElementById(`sel-team`);
+        var elPrio = document.getElementById(`sel-priority`);
+        var elPhase = document.getElementById(`sel-phase-filter`);
+        var elNote = document.getElementById(`input-audit-note`);
+
+        if (elSite) elSite.value = appState.diagSite;
+        if (elTeam) elTeam.value = appState.diagTeam;
+        if (elPrio) elPrio.value = appState.diagPriority;
+        if (elPhase) elPhase.value = appState.phaseFilter;
+        if (elNote) elNote.value = appState.projectNote || ``;
+
+        var pluginBoxes = document.querySelectorAll(`#plugin-selector input[type="checkbox"]`);
+        pluginBoxes.forEach(function (box) {
+          box.checked = appState.plugins.indexOf(box.value) !== -1;
+        });
+      }
+
+      function exportAuditReport() {
+        var profile = computeDiagnostic();
+        var lines = [
+          `INFORME DE AUDITORÍA: WORDPRESS A ASTRO`,
+          `========================================`,
+          `Proyecto / Nota: ` + (appState.projectNote ? appState.projectNote : `(Sin nota asignada)`),
+          `Ruta recomendada: ` + profile.tagText + ` — ` + profile.title,
+          `Progreso checklist: ` + appState.checkedIds.length + ` / ` + AUDIT_CHECKLIST.length,
+          ``,
+          `VERIFICACIÓN PASO A PASO:`,
+          `------------------------`
+        ];
+
+        AUDIT_CHECKLIST.forEach(function (item) {
+          var mark = appState.checkedIds.indexOf(item.id) !== -1 ? `[OK]` : `[PENDIENTE]`;
+          lines.push(mark + ` (Fase ` + item.phase + `) ` + item.title);
+        });
+
+        lines.push(``);
+        lines.push(`PLUGINS MARCADOS PARA REEMPLAZO:`);
+        lines.push(`--------------------------------`);
+        if (appState.plugins.length === 0) {
+          lines.push(`(Ninguno seleccionado)`);
+        } else {
+          appState.plugins.forEach(function (k) {
+            var p = PLUGIN_REPLACEMENTS[k];
+            if (p) lines.push(`- ` + p.name + `: ` + p.solution);
+          });
+        }
+
+        var textContent = lines.join(`\n`);
+        var fb = document.getElementById(`audit-feedback`);
+        if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+          window.notebookAppApi.triggerFileDownload({
+            content: textContent,
+            contentType: `text/plain`,
+            encoding: `UTF-8`,
+            filename: `auditoria-wordpress-astro.txt`
+          });
+          if (fb) fb.textContent = `Informe exportado como auditoria-wordpress-astro.txt.`;
+        } else {
+          var blob = new Blob([textContent], { type: `text/plain;charset=utf-8` });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement(`a`);
+          a.href = url;
+          a.download = `auditoria-wordpress-astro.txt`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          if (fb) fb.textContent = `Informe descargado localmente.`;
+        }
+      }
+
+      /* =========================================================
+         INITIALIZATION & EVENT WIRING
+         ========================================================= */
+      function bindEvents() {
+        var elSite = document.getElementById(`sel-site-type`);
+        var elTeam = document.getElementById(`sel-team`);
+        var elPrio = document.getElementById(`sel-priority`);
+
+        if (elSite) elSite.addEventListener(`change`, function () {
+          appState.diagSite = this.value;
+          renderDiagnostic();
+          saveState(``);
+        });
+        if (elTeam) elTeam.addEventListener(`change`, function () {
+          appState.diagTeam = this.value;
+          renderDiagnostic();
+          saveState(``);
+        });
+        if (elPrio) elPrio.addEventListener(`change`, function () {
+          appState.diagPriority = this.value;
+          renderDiagnostic();
+          saveState(``);
+        });
+
+        document.querySelectorAll(`.layer-btn[data-layer]`).forEach(function (btn) {
+          btn.addEventListener(`click`, function () {
+            appState.activeLayer = this.getAttribute(`data-layer`);
+            renderLayerDetail();
+            saveState(``);
+          });
+        });
+
+        document.querySelectorAll(`[data-code]`).forEach(function (btn) {
+          btn.addEventListener(`click`, function () {
+            appState.activeCode = this.getAttribute(`data-code`);
+            renderCodePanel();
+            saveState(``);
+          });
+        });
+
+        document.querySelectorAll(`[data-metric]`).forEach(function (btn) {
+          btn.addEventListener(`click`, function () {
+            appState.activeMetric = this.getAttribute(`data-metric`);
+            renderFrameworkChart();
+            saveState(``);
+          });
+        });
+
+        document.querySelectorAll(`#plugin-selector input[type="checkbox"]`).forEach(function (box) {
+          box.addEventListener(`change`, function () {
+            var next = [];
+            document.querySelectorAll(`#plugin-selector input[type="checkbox"]:checked`).forEach(function (c) {
+              next.push(c.value);
+            });
+            appState.plugins = next;
+            renderPluginReplacements();
+            saveState(``);
+          });
+        });
+
+        document.querySelectorAll(`.is-trap-btn[data-trap]`).forEach(function (btn) {
+          btn.addEventListener(`click`, function () {
+            appState.activeTrap = this.getAttribute(`data-trap`);
+            renderTrapDetail();
+            saveState(``);
+          });
+        });
+
+        var elPhase = document.getElementById(`sel-phase-filter`);
+        if (elPhase) elPhase.addEventListener(`change`, function () {
+          appState.phaseFilter = this.value;
+          renderChecklist();
+          saveState(``);
+        });
+
+        var checklistContainer = document.getElementById(`checklist-container`);
+        if (checklistContainer) checklistContainer.addEventListener(`change`, function (e) {
+          var target = e.target;
+          if (!target || !target.classList.contains(`audit-checkbox`)) return;
+          var id = target.getAttribute(`data-id`);
+          var idx = appState.checkedIds.indexOf(id);
+          if (target.checked && idx === -1) {
+            appState.checkedIds.push(id);
+          } else if (!target.checked && idx !== -1) {
+            appState.checkedIds.splice(idx, 1);
+          }
+          renderChecklist();
+          saveState(`Progreso de auditoría actualizado.`);
+        });
+
+        var btnSaveNote = document.getElementById(`btn-save-note`);
+        if (btnSaveNote) btnSaveNote.addEventListener(`click`, function () {
+          var input = document.getElementById(`input-audit-note`);
+          appState.projectNote = input ? input.value.trim() : ``;
+          saveState(`Nota del proyecto guardada.`);
+        });
+
+        var btnExport = document.getElementById(`btn-export-audit`);
+        if (btnExport) btnExport.addEventListener(`click`, exportAuditReport);
+
+        var btnReset = document.getElementById(`btn-reset-audit`);
+        if (btnReset) btnReset.addEventListener(`click`, function () {
+          if (this.dataset.armed !== `true`) {
+            this.dataset.armed = `true`;
+            this.textContent = `Confirmar reinicio`;
+            var fb = document.getElementById(`audit-feedback`);
+            if (fb) fb.textContent = `Pulsa otra vez para reiniciar la lista de verificación y la nota.`;
+            return;
+          }
+          this.dataset.armed = `false`;
+          this.textContent = `Reiniciar auditoría`;
+          appState.checkedIds = [];
+          appState.projectNote = ``;
+          appState.phaseFilter = `all`;
+          syncControlsFromState();
+          renderChecklist();
+          saveState(`Auditoría reiniciada.`);
+        });
+      }
+
+      async function initApp() {
+        try {
+          if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+            var restored = await window.notebookAppApi.getAppState();
+            if (restored && typeof restored === `object`) {
+              if (restored.diagSite) appState.diagSite = restored.diagSite;
+              if (restored.diagTeam) appState.diagTeam = restored.diagTeam;
+              if (restored.diagPriority) appState.diagPriority = restored.diagPriority;
+              if (restored.activeLayer) appState.activeLayer = restored.activeLayer;
+              if (restored.activeCode) appState.activeCode = restored.activeCode;
+              if (restored.activeMetric) appState.activeMetric = restored.activeMetric;
+              if (restored.activeTrap) appState.activeTrap = restored.activeTrap;
+              if (Array.isArray(restored.plugins)) appState.plugins = restored.plugins;
+              if (Array.isArray(restored.checkedIds)) appState.checkedIds = restored.checkedIds;
+              if (restored.phaseFilter) appState.phaseFilter = restored.phaseFilter;
+              if (typeof restored.projectNote === `string`) appState.projectNote = restored.projectNote;
+              var badge = document.getElementById(`saved-status-badge`);
+              if (badge) badge.textContent = `Estado: Sesión restaurada`;
+            }
+          }
+        } catch (err) {
+          /* Continuar con valores por defecto */
+        }
+
+        syncControlsFromState();
+        renderDiagnostic();
+        renderLayerDetail();
+        renderCodePanel();
+        renderFrameworkChart();
+        renderPluginReplacements();
+        renderTrapDetail();
+        renderChecklist();
+        bindEvents();
+
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+          window.notebookAppApi.notifyAppReady();
+        }
+      }
+
+      if (document.readyState === `loading`) {
+        document.addEventListener(`DOMContentLoaded`, initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
